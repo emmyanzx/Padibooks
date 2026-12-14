@@ -54,7 +54,7 @@ export function RightSummaryRail({
           <div>
             <dt className="text-on-ink-muted">Merchant reference</dt>
             <dd className="mt-0.5 font-semibold text-on-ink tabular-nums">
-              PB-LAGOS-8842
+              PB-NGN-8842
             </dd>
           </div>
           <div>

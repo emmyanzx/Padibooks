@@ -85,7 +85,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature in-text highlight: Lagos wholesale cashbook double-ruled closing tally */
+/* Signature in-text highlight: Nigerian merchant cashbook double-ruled closing tally */
 .tally-mark {
   display: inline-block;
   border-bottom: 3px double var(--accent);

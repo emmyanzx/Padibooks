@@ -86,7 +86,7 @@ export function AppSidebar({
                 PadiBooks
               </p>
               <p className="text-xs text-ink-muted truncate">
-                Lagos Wholesale NGN
+                Nigeria Merchant NGN
               </p>
             </div>
           </div>

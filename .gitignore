@@ -8,3 +8,5 @@ out/
 data/padibooks.json
 *.log
 .DS_Store
+
+.env*

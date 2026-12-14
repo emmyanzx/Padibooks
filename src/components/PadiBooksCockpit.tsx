@@ -334,7 +334,7 @@ export function PadiBooksCockpit({
               Webhook verification live
             </span>
             <span className="font-semibold text-ink-muted tabular-nums">
-              Lagos Wholesale #8842
+              Nigeria Merchant #8842
             </span>
           </div>
         </header>
@@ -368,7 +368,7 @@ export function PadiBooksCockpit({
                   in settled cash this month.
                 </h1>
                 <p className="text-base text-ink-muted text-pretty">
-                  Lagos Wholesale cashbook. Every dispatch stays held until a
+                  Nigerian merchant cashbook. Every dispatch stays held until a
                   signed Paystack webhook settles on the server.
                 </p>
               </div>
@@ -550,7 +550,7 @@ export function PadiBooksCockpit({
             <span className="inline-flex items-center gap-2">
               <ShieldCheck className="size-4 text-accent" aria-hidden="true" />
               <span>
-                PadiBooks Lagos Wholesale Desk. Server-signed NGN clearance.
+                PadiBooks Nigeria Merchant Desk. Server-signed NGN clearance.
               </span>
             </span>
             <span>No screenshots accepted as settlement proof.</span>
