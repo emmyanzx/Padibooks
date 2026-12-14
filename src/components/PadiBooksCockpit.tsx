@@ -36,12 +36,10 @@ export function PadiBooksCockpit({
   initialTransactions,
   initialCustomers,
   initialMetrics,
-  runtimeStatus,
 }: {
   initialTransactions: TransactionRecord[];
   initialCustomers: CustomerTrustProfile[];
   initialMetrics: Metrics;
-  runtimeStatus: { hasGemini: boolean; hasPaystack: boolean };
 }) {
   const [activeView, setActiveView] = useState<NavView>("overview");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -56,9 +54,6 @@ export function PadiBooksCockpit({
   const [draftSource, setDraftSource] = useState<IntakeSource>("voice");
   const [risk, setRisk] = useState<RiskAssessment | null>(null);
   const [trace, setTrace] = useState<AgentTraceStep[]>([]);
-  const [engine, setEngine] = useState<
-    "gemini" | "deterministic_fallback" | null
-  >(null);
 
   const [parsing, setParsing] = useState(false);
   const [correcting, setCorrecting] = useState(false);
@@ -91,7 +86,6 @@ export function PadiBooksCockpit({
       draft: ParsedIntake;
       risk: RiskAssessment;
       trace: AgentTraceStep[];
-      engine: "gemini" | "deterministic_fallback";
     },
     source: IntakeSource,
   ) {
@@ -100,7 +94,6 @@ export function PadiBooksCockpit({
     setDraftSource(source);
     setRisk(data.risk);
     setTrace(data.trace);
-    setEngine(data.engine);
   }
 
   async function handleParseText(input: {
@@ -322,8 +315,6 @@ export function PadiBooksCockpit({
         heldCount={heldTransactions.length}
         creditCount={creditTransactions.length}
         customerCount={customers.length}
-        hasGemini={runtimeStatus.hasGemini}
-        hasPaystack={runtimeStatus.hasPaystack}
         mobileOpen={mobileNavOpen}
         onToggleMobile={setMobileNavOpen}
       />
@@ -406,7 +397,6 @@ export function PadiBooksCockpit({
               draft={draft}
               risk={risk}
               trace={trace}
-              engine={engine}
               parsing={parsing}
               correcting={correcting}
               committing={committing}

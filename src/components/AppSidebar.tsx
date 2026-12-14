@@ -17,8 +17,6 @@ interface AppSidebarProps {
   heldCount: number;
   creditCount: number;
   customerCount: number;
-  hasGemini: boolean;
-  hasPaystack: boolean;
   mobileOpen: boolean;
   onToggleMobile: (open: boolean) => void;
 }
@@ -29,8 +27,6 @@ export function AppSidebar({
   heldCount,
   creditCount,
   customerCount,
-  hasGemini,
-  hasPaystack,
   mobileOpen,
   onToggleMobile,
 }: AppSidebarProps) {
@@ -105,7 +101,7 @@ export function AppSidebar({
           </button>
         </div>
 
-        {/* Navigation without uppercase eyebrows */}
+        {/* Navigation */}
         <nav aria-label="Workspace navigation">
           <ul className="space-y-1.5">
             {navItems.map((item) => {
@@ -150,26 +146,6 @@ export function AppSidebar({
           </ul>
         </nav>
       </div>
-
-      {/* Engine Status */}
-      <dl className="rounded-[8px] bg-bg p-4 space-y-2 text-xs">
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-ink-muted">Signature gate</dt>
-          <dd className="font-semibold text-accent">HMAC-SHA512</dd>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-ink-muted">Voice parser</dt>
-          <dd className="font-semibold text-ink">
-            {hasGemini ? "Gemini 3 Flash" : "Pidgin rules"}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-ink-muted">Paystack mode</dt>
-          <dd className="font-semibold text-ink">
-            {hasPaystack ? "Live test" : "Signed demo"}
-          </dd>
-        </div>
-      </dl>
     </div>
   );
 

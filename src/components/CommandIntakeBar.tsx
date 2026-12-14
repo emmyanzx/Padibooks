@@ -61,7 +61,6 @@ export function CommandIntakeBar({
   draft,
   risk,
   trace,
-  engine,
   parsing,
   correcting,
   committing,
@@ -76,7 +75,6 @@ export function CommandIntakeBar({
   draft: ParsedIntake | null;
   risk: RiskAssessment | null;
   trace: AgentTraceStep[];
-  engine: "gemini" | "deterministic_fallback" | null;
   parsing: boolean;
   correcting: boolean;
   committing: boolean;
@@ -408,9 +406,6 @@ export function CommandIntakeBar({
                 <h3 className="font-display text-lg font-bold text-ink">
                   Confirm parsed entry
                 </h3>
-                <span className="text-xs text-ink-muted">
-                  ({engine === "gemini" ? "Gemini 3 Flash" : "Pidgin Naira parser"})
-                </span>
               </div>
               <button
                 type="button"

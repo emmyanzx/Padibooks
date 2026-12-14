@@ -27,7 +27,7 @@ function buildTrace(
   const parserLabel =
     engine === "gemini"
       ? "Intake Parser Agent (Gemini 3 Flash)"
-      : "Intake Parser Agent (Naira Pidgin Engine)";
+      : "Intake Parser Agent";
 
   const riskStatus =
     risk.level === "high" || risk.level === "medium" ? "flagged" : "completed";
@@ -314,15 +314,15 @@ STRICT RULES:
 
   const candidateModels = [
     process.env.GEMINI_MODEL?.trim(),
-    "gemini-3.1-flash-lite",
     "gemini-3-flash-preview",
-    "gemini-flash-lite-latest",
+    "gemini-3.8-flash",
+    "gemini-3.1-flash-lite",
   ].filter((m): m is string => Boolean(m));
 
   for (const model of candidateModels) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10_000);
+      const timeout = setTimeout(() => controller.abort(), 14_000);
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
