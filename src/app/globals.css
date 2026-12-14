@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-rgb: 242 245 248;
+  --surface-rgb: 255 255 255;
+  --surface-muted-rgb: 232 238 244;
+  --surface-ink-rgb: 15 30 46;
+  --text-rgb: 15 30 46;
+  --text-muted-rgb: 66 86 105;
+  --text-on-ink-rgb: 245 248 251;
+  --text-on-ink-muted-rgb: 184 201 218;
+  --line-rgb: 209 220 230;
+  --line-strong-rgb: 118 139 158;
+  --accent-rgb: 11 93 71;
+  --accent-hover-rgb: 8 71 54;
+  --accent-soft-rgb: 227 243 238;
+  --info-rgb: 27 75 138;
+  --info-soft-rgb: 231 240 250;
+  --danger-rgb: 164 25 46;
+  --danger-soft-rgb: 252 235 238;
+  --focus-rgb: 27 75 138;
+
+  --bg: rgb(var(--bg-rgb));
+  --surface: rgb(var(--surface-rgb));
+  --surface-muted: rgb(var(--surface-muted-rgb));
+  --surface-ink: rgb(var(--surface-ink-rgb));
+  --text: rgb(var(--text-rgb));
+  --text-muted: rgb(var(--text-muted-rgb));
+  --text-on-ink: rgb(var(--text-on-ink-rgb));
+  --text-on-ink-muted: rgb(var(--text-on-ink-muted-rgb));
+  --line: rgb(var(--line-rgb));
+  --line-strong: rgb(var(--line-strong-rgb));
+  --accent: rgb(var(--accent-rgb));
+  --accent-hover: rgb(var(--accent-hover-rgb));
+  --accent-soft: rgb(var(--accent-soft-rgb));
+  --info: rgb(var(--info-rgb));
+  --info-soft: rgb(var(--info-soft-rgb));
+  --danger: rgb(var(--danger-rgb));
+  --danger-soft: rgb(var(--danger-soft-rgb));
+  --focus: rgb(var(--focus-rgb));
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    font-size: 16px;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text);
+  }
+
+  a,
+  button,
+  select,
+  input,
+  textarea {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  button,
+  a,
+  select {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature in-text highlight: Lagos wholesale cashbook double-ruled closing tally */
+.tally-mark {
+  display: inline-block;
+  border-bottom: 3px double var(--accent);
+  padding-bottom: 2px;
+}
+
+/* Printed clearance stamp border for verified dispatch verdicts */
+.clearance-stamp {
+  border: 2px solid var(--accent);
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--accent);
+}
+
+@keyframes voiceWave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.wave-bar {
+  animation: voiceWave 0.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
