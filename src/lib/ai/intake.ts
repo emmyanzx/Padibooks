@@ -26,7 +26,7 @@ function buildTrace(
 ): AgentTraceStep[] {
   const parserLabel =
     engine === "gemini"
-      ? "Intake Parser Agent (Gemini 2.5 Flash)"
+      ? "Intake Parser Agent (Gemini 3 Flash)"
       : "Intake Parser Agent (Naira Pidgin Engine)";
 
   const riskStatus =
@@ -312,45 +312,55 @@ STRICT RULES:
     });
   }
 
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12_000);
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.1,
-          },
-        }),
-      },
-    );
-    clearTimeout(timeout);
-    if (!res.ok) return null;
+  const candidateModels = [
+    process.env.GEMINI_MODEL?.trim(),
+    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-flash-lite-latest",
+  ].filter((m): m is string => Boolean(m));
 
-    const payload = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const rawJson = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawJson) return null;
+  for (const model of candidateModels) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10_000);
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ role: "user", parts }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.1,
+            },
+          }),
+        },
+      );
+      clearTimeout(timeout);
+      if (!res.ok) continue;
 
-    const parsedObj = JSON.parse(rawJson) as Record<string, unknown>;
-    const total = Number(parsedObj.totalAmount ?? 0);
-    const paid = Math.min(total, Math.max(0, Number(parsedObj.amountPaidNow ?? 0)));
-    parsedObj.totalAmount = Math.round(total);
-    parsedObj.amountPaidNow = Math.round(paid);
-    parsedObj.balanceDue = Math.round(total - paid);
+      const payload = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawJson = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) continue;
 
-    const validated = ParsedIntakeSchema.safeParse(parsedObj);
-    return validated.success ? validated.data : null;
-  } catch {
-    return null;
+      const parsedObj = JSON.parse(rawJson) as Record<string, unknown>;
+      const total = Number(parsedObj.totalAmount ?? 0);
+      const paid = Math.min(total, Math.max(0, Number(parsedObj.amountPaidNow ?? 0)));
+      parsedObj.totalAmount = Math.round(total);
+      parsedObj.amountPaidNow = Math.round(paid);
+      parsedObj.balanceDue = Math.round(total - paid);
+
+      const validated = ParsedIntakeSchema.safeParse(parsedObj);
+      if (validated.success) return validated.data;
+    } catch {
+      continue;
+    }
   }
+  return null;
 }
 
 export async function runIntakePipeline(input: {

@@ -160,7 +160,7 @@ export function AppSidebar({
         <div className="flex items-center justify-between gap-2">
           <dt className="text-ink-muted">Voice parser</dt>
           <dd className="font-semibold text-ink">
-            {hasGemini ? "Gemini 2.5" : "Pidgin rules"}
+            {hasGemini ? "Gemini 3 Flash" : "Pidgin rules"}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-2">

@@ -25,7 +25,7 @@ Nigerian SMEs, market traders, and WhatsApp/Instagram vendors lose money every w
 
 ```mermaid
 flowchart LR
-  A[Voice Note / WhatsApp Paste] --> B[Intake Parser Agent\nGemini 2.5 Flash + Naira Normalizer]
+  A[Voice Note / WhatsApp Paste] --> B[Intake Parser Agent\nGemini 3 Flash + Naira Normalizer]
   B --> C[Risk & Credit Guardrail Agent\nCustomer Trust Score + Exposure Check]
   C --> D{Human-in-the-Loop\nConfirm or Correct}
   D -->|Voice/Text Correction| B
@@ -48,7 +48,7 @@ npm run dev
 Open **http://localhost:3000** — PadiBooks comes pre-seeded with realistic Nigerian SME ledger history and 3 one-click demo scenarios so judges can test the full closed loop immediately (including **Test Fake Alert** → `401 Blocked` and **Simulate Signed Webhook** → `CLEARED TO DISPATCH`).
 
 ### Environment Variables (`.env.local`)
-- `GEMINI_API_KEY` *(optional)* — Enables live Gemini 2.5 Flash multimodal audio & text parsing (falls back cleanly to the built-in Naira/Pidgin parser when omitted).
+- `GEMINI_API_KEY` *(optional)* — Enables live Gemini 3 Flash (`gemini-3.1-flash-lite` / `gemini-3-flash-preview`) multimodal audio & text parsing (falls back cleanly to the built-in Naira/Pidgin parser when omitted).
 - `PAYSTACK_SECRET_KEY` *(optional)* — Enables live Paystack Test checkout initialization & live HMAC-SHA512 webhook verification (uses the exact same constant-time HMAC-SHA512 verifier in clearly labeled Demo Mode when omitted).
 - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` *(optional, recommended on Vercel)* — Persists newly booked orders and webhook settlements across serverless instances (falls back cleanly to local `data/padibooks.json` when omitted).
 - `NEXT_PUBLIC_APP_URL` — Base URL used for Paystack callbacks & `/verify/[reference]` QR links.
@@ -62,5 +62,5 @@ npm test
 
 ## Credits (Zura Hack Rule 03)
 - **Frameworks & Libraries:** Next.js 15, React 19, TypeScript, Tailwind CSS, Zod, Lucide React, `qrcode`, `@upstash/redis`, Vitest.
-- **APIs & Services:** Google Gemini API (`gemini-2.5-flash`), Paystack REST API & HMAC-SHA512 Webhooks, Upstash Redis (via Vercel Marketplace), WhatsApp `wa.me` click-to-chat deep links.
+- **APIs & Services:** Google Gemini API (`gemini-3.1-flash-lite` / `gemini-3-flash-preview`), Paystack REST API & HMAC-SHA512 Webhooks, Upstash Redis (via Vercel Marketplace), WhatsApp `wa.me` click-to-chat deep links.
 - **AI & Design Tools:** Built with AI-assisted coding and pair-programming tools during Zura Hack: Beta Edition (Dec 7–20, 2026), with UI and launch carousel polish guided by `@publikphigor`'s `unvibe` and `flyer-carousel` skills.

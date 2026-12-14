@@ -409,7 +409,7 @@ export function CommandIntakeBar({
                   Confirm parsed entry
                 </h3>
                 <span className="text-xs text-ink-muted">
-                  ({engine === "gemini" ? "Gemini 2.5 Flash" : "Pidgin Naira parser"})
+                  ({engine === "gemini" ? "Gemini 3 Flash" : "Pidgin Naira parser"})
                 </span>
               </div>
               <button
