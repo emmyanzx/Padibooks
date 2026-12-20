@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { SupportedLanguage } from "@/lib/schemas";
+import { Reveal, ScrollProgressRule } from "@/components/LandingMotion";
 
 interface HeroScenario {
   id: string;
@@ -124,10 +125,10 @@ export function LandingPage() {
     <div className="min-h-dvh bg-bg text-ink flex flex-col">
       {/* Top Navigation */}
       <header className="sticky top-0 z-20 bg-surface border-b border-line">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 min-h-[44px] font-display text-lg font-bold text-ink"
+            className="inline-flex items-center gap-2 min-h-[44px] font-display text-lg font-bold text-ink whitespace-nowrap shrink-0"
           >
             <span className="inline-flex size-8 items-center justify-center rounded-[6px] bg-surface-ink text-on-ink">
               <BookOpen className="size-4" aria-hidden="true" />
@@ -137,22 +138,23 @@ export function LandingPage() {
 
           <nav
             aria-label="Main navigation"
-            className="flex items-center gap-2 sm:gap-5"
+            className="flex items-center gap-2 sm:gap-5 shrink-0"
           >
             <Link
               href="/how-it-works"
-              className="min-h-[44px] px-2 inline-flex items-center text-sm font-semibold text-ink-muted hover:text-ink"
+              className="min-h-[44px] px-2 inline-flex items-center text-sm font-semibold text-ink-muted hover:text-ink whitespace-nowrap"
             >
               How it works
             </Link>
             <Link
               href="/book"
-              className="min-h-[44px] px-4 inline-flex items-center rounded-[8px] bg-accent text-sm font-semibold text-on-ink hover:bg-accent-hover"
+              className="min-h-[44px] px-3.5 sm:px-4 inline-flex items-center rounded-[8px] bg-accent text-sm font-semibold text-on-ink hover:bg-accent-hover whitespace-nowrap"
             >
               Open my book
             </Link>
           </nav>
         </div>
+        <ScrollProgressRule />
       </header>
 
       <main className="flex-1">
@@ -178,10 +180,13 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <Link
                   href="/book"
-                  className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover"
+                  className="group min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover"
                 >
                   <span>Start my own book</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="size-4 transition-transform duration-200 group-hover:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
                 </Link>
                 <Link
                   href="/book?mode=sample"
@@ -232,52 +237,54 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Spoken input */}
-                <div className="rounded-[8px] bg-bg p-4 space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-                    <Mic className="size-3.5 text-accent" aria-hidden="true" />
-                    <span>What you say or paste</span>
-                  </div>
-                  <p className="font-display text-base font-semibold text-ink leading-snug">
-                    {activeScenario.spoken}
-                  </p>
-                </div>
-
-                {/* Ledger card output */}
-                <div className="rounded-[8px] border border-line p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-display text-lg font-bold text-ink">
-                        {activeScenario.customer}
-                      </p>
-                      <p className="text-sm text-ink-muted">
-                        {activeScenario.itemSummary} ({activeScenario.paidNow})
-                      </p>
+                <div key={activeScenario.id} className="panel-swap space-y-5">
+                  {/* Spoken input */}
+                  <div className="rounded-[8px] bg-bg p-4 space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+                      <Mic className="size-3.5 text-accent" aria-hidden="true" />
+                      <span>What you say or paste</span>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-ink-muted">Owes you</p>
-                      <p className="font-display text-xl font-bold text-danger tabular-nums">
-                        {activeScenario.balanceDue}
-                      </p>
+                    <p className="font-display text-base font-semibold text-ink leading-snug">
+                      {activeScenario.spoken}
+                    </p>
+                  </div>
+
+                  {/* Ledger card output */}
+                  <div className="rounded-[8px] border border-line p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-display text-lg font-bold text-ink">
+                          {activeScenario.customer}
+                        </p>
+                        <p className="text-sm text-ink-muted">
+                          {activeScenario.itemSummary} ({activeScenario.paidNow})
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-ink-muted">Owes you</p>
+                        <p className="font-display text-xl font-bold text-danger tabular-nums">
+                          {activeScenario.balanceDue}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted pt-2 border-t border-line">
+                      <span>{activeScenario.dueLabel}</span>
+                      <span className="font-semibold text-ink">
+                        {activeScenario.historyFact}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted pt-2 border-t border-line">
-                    <span>{activeScenario.dueLabel}</span>
-                    <span className="font-semibold text-ink">
-                      {activeScenario.historyFact}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Ready WhatsApp chase */}
-                <div className="rounded-[8px] bg-surface-ink text-on-ink p-4 space-y-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-ink-muted">
-                    <MessageCircle className="size-3.5" aria-hidden="true" />
-                    <span>Ready to send on WhatsApp</span>
+                  {/* Ready WhatsApp chase */}
+                  <div className="rounded-[8px] bg-surface-ink text-on-ink p-4 space-y-2">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-ink-muted">
+                      <MessageCircle className="size-3.5" aria-hidden="true" />
+                      <span>Ready to send on WhatsApp</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-on-ink">
+                      {activeScenario.whatsappPreview}
+                    </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-on-ink">
-                    {activeScenario.whatsappPreview}
-                  </p>
                 </div>
               </div>
             </div>
@@ -285,9 +292,9 @@ export function LandingPage() {
         </section>
 
         {/* Section 2: Notebooks vs PadiBooks (Asymmetric Contrast) */}
-        <section className="bg-surface py-16 sm:py-24">
+        <section id="why" className="bg-surface py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-8 space-y-10">
-            <div className="max-w-[58ch] space-y-3">
+            <Reveal className="max-w-[58ch] space-y-3">
               <h2 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-ink text-balance">
                 Paper notebooks forget. Customers hope you forget too.
               </h2>
@@ -296,83 +303,90 @@ export function LandingPage() {
                 or type a long invoice. You need to record a credit sale in five
                 seconds and know who to follow up with on Friday.
               </p>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 rounded-[12px] bg-bg p-6 sm:p-8 space-y-4">
-                <h3 className="font-display text-xl font-bold text-ink">
-                  What happens without a book
-                </h3>
-                <ul className="space-y-3 text-base text-ink-muted">
-                  <li>
-                    Credit orders stay buried in voice notes and WhatsApp chats
-                    from three weeks ago.
-                  </li>
-                  <li>
-                    You keep giving goods on credit to people who still owe you
-                    from last month.
-                  </li>
-                  <li>
-                    Chasing money feels awkward, so balances sit unpaid until
-                    they disappear.
-                  </li>
-                </ul>
-              </div>
+              <Reveal delayMs={60} className="lg:col-span-5">
+                <div className="h-full rounded-[12px] bg-bg p-6 sm:p-8 space-y-4">
+                  <h3 className="font-display text-xl font-bold text-ink">
+                    What happens without a book
+                  </h3>
+                  <ul className="space-y-3 text-base text-ink-muted">
+                    <li>
+                      Credit orders stay buried in voice notes and WhatsApp chats
+                      from three weeks ago.
+                    </li>
+                    <li>
+                      You keep giving goods on credit to people who still owe you
+                      from last month.
+                    </li>
+                    <li>
+                      Chasing money feels awkward, so balances sit unpaid until
+                      they disappear.
+                    </li>
+                  </ul>
+                </div>
+              </Reveal>
 
-              <div className="lg:col-span-7 rounded-[12px] bg-surface border border-line p-6 sm:p-8 space-y-5">
-                <h3 className="font-display text-xl font-bold text-ink">
-                  What PadiBooks does in one hand
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-1.5">
-                    <p className="font-semibold text-ink">
-                      Speak while packing goods
-                    </p>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      Say “280k” or “1.5m” in Pidgin or English. PadiBooks turns
-                      it into clean Naira figures and lets you fix any mistake
-                      before saving.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5">
-                    <p className="font-semibold text-ink">
-                      See honest customer history
-                    </p>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      No made-up scores. PadiBooks tells you plain facts: “New
-                      customer”, “Always on time”, or “Paid late 2 of 3 times”.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5">
-                    <p className="font-semibold text-ink">
-                      One tap to remind on WhatsApp
-                    </p>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      Your “Owes me” list puts the oldest unpaid balances at the
-                      top with a polite reminder and Paystack pay link ready to
-                      send.
-                    </p>
-                  </div>
-                  <div className="space-y-1.5">
-                    <p className="font-semibold text-ink">
-                      Live receipt you can share
-                    </p>
-                    <p className="text-sm text-ink-muted leading-relaxed">
-                      Every sale gets its own receipt page that updates to
-                      “Payment confirmed” the moment Paystack confirms the
-                      payment.
-                    </p>
+              <Reveal delayMs={120} className="lg:col-span-7">
+                <div className="h-full rounded-[12px] bg-surface border border-line p-6 sm:p-8 space-y-5">
+                  <h3 className="font-display text-xl font-bold text-ink">
+                    What PadiBooks does in one hand
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-1.5">
+                      <p className="font-semibold text-ink">
+                        Speak while packing goods
+                      </p>
+                      <p className="text-sm text-ink-muted leading-relaxed">
+                        Say “280k” or “1.5m” in Pidgin or English. PadiBooks turns
+                        it into clean Naira figures and lets you fix any mistake
+                        before saving.
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="font-semibold text-ink">
+                        See honest customer history
+                      </p>
+                      <p className="text-sm text-ink-muted leading-relaxed">
+                        No made-up scores. PadiBooks tells you plain facts: “New
+                        customer”, “Always on time”, or “Paid late 2 of 3 times”.
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="font-semibold text-ink">
+                        One tap to remind on WhatsApp
+                      </p>
+                      <p className="text-sm text-ink-muted leading-relaxed">
+                        Your “Owes me” list puts the oldest unpaid balances at the
+                        top with a polite reminder and Paystack pay link ready to
+                        send.
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="font-semibold text-ink">
+                        Live receipt you can share
+                      </p>
+                      <p className="text-sm text-ink-muted leading-relaxed">
+                        Every sale gets its own receipt page that updates to
+                        “Payment confirmed” the moment Paystack confirms the
+                        payment.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>
 
         {/* Section 3: 5-Language WhatsApp Reminder Preview */}
-        <section className="mx-auto max-w-[1200px] px-4 sm:px-8 py-16 sm:py-24">
+        <section
+          id="languages"
+          className="mx-auto max-w-[1200px] px-4 sm:px-8 py-16 sm:py-24"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 space-y-4">
+            <Reveal className="lg:col-span-5 space-y-4">
               <h2 className="font-display text-3xl font-bold leading-tight text-ink text-balance">
                 Remind them politely, in the language they speak.
               </h2>
@@ -408,9 +422,9 @@ export function LandingPage() {
                   );
                 })}
               </div>
-            </div>
+            </Reveal>
 
-            <div className="lg:col-span-7">
+            <Reveal delayMs={80} className="lg:col-span-7">
               <div className="rounded-[12px] bg-surface border border-line p-6 sm:p-8 space-y-4">
                 <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
                   <span className="font-semibold text-ink">
@@ -418,21 +432,24 @@ export function LandingPage() {
                   </span>
                   <span>Opens directly in WhatsApp</span>
                 </div>
-                <div className="rounded-[10px] bg-accent-soft p-5 text-base text-ink leading-relaxed">
+                <div
+                  key={activeLang.id}
+                  className="panel-swap rounded-[10px] bg-accent-soft p-5 text-base text-ink leading-relaxed"
+                >
                   {activeLang.message}
                 </div>
                 <p className="text-sm text-ink-muted">
                   Works with regular WhatsApp on any Android phone or iPhone.
                 </p>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         {/* Section 4: Honest Payment Proof */}
-        <section className="bg-surface py-16 sm:py-24">
+        <section id="proof" className="bg-surface py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-8 space-y-8">
-            <div className="max-w-[60ch] space-y-3">
+            <Reveal className="max-w-[60ch] space-y-3">
               <h2 className="font-display text-3xl font-bold leading-tight text-ink text-balance">
                 Honest about how payments get confirmed.
               </h2>
@@ -440,78 +457,89 @@ export function LandingPage() {
                 We do not make promises an app cannot keep. Here is exactly how
                 PadiBooks tracks paid balances.
               </p>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
-                  <ShieldCheck className="size-4" aria-hidden="true" />
-                  <span>Paid through your Paystack link</span>
+              <Reveal delayMs={60}>
+                <div className="h-full rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    <span>Paid through your Paystack link</span>
+                  </div>
+                  <p className="text-base text-ink leading-relaxed">
+                    When your customer pays using the Paystack link inside your
+                    WhatsApp reminder, Paystack notifies PadiBooks directly. Your
+                    book clears the debt automatically and stamps the receipt{" "}
+                    <strong className="font-semibold">Payment confirmed</strong>.
+                    Fake transfer screenshots cannot trigger it.
+                  </p>
                 </div>
-                <p className="text-base text-ink leading-relaxed">
-                  When your customer pays using the Paystack link inside your
-                  WhatsApp reminder, Paystack notifies PadiBooks directly. Your
-                  book clears the debt automatically and stamps the receipt{" "}
-                  <strong className="font-semibold">Payment confirmed</strong>.
-                  Fake transfer screenshots cannot trigger it.
-                </p>
-              </div>
+              </Reveal>
 
-              <div className="rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Check className="size-4" aria-hidden="true" />
-                  <span>Paid in cash or direct bank transfer</span>
+              <Reveal delayMs={120}>
+                <div className="h-full rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Check className="size-4" aria-hidden="true" />
+                    <span>Paid in cash or direct bank transfer</span>
+                  </div>
+                  <p className="text-base text-ink leading-relaxed">
+                    If your customer hands you cash or transfers straight to your
+                    bank or OPay account outside the link, open the sale and tap{" "}
+                    <strong className="font-semibold">Mark paid</strong>. Your
+                    book records the payment right away so your totals stay true.
+                  </p>
                 </div>
-                <p className="text-base text-ink leading-relaxed">
-                  If your customer hands you cash or transfers straight to your
-                  bank or OPay account outside the link, open the sale and tap{" "}
-                  <strong className="font-semibold">Mark paid</strong>. Your
-                  book records the payment right away so your totals stay true.
-                </p>
-              </div>
+              </Reveal>
             </div>
 
-            <p className="text-sm text-ink-muted">
-              Want the technical details behind Paystack verification?{" "}
-              <Link
-                href="/how-it-works"
-                className="font-semibold text-ink underline underline-offset-4 hover:text-accent"
-              >
-                Read how PadiBooks works under the hood
-              </Link>
-              .
-            </p>
+            <Reveal delayMs={160}>
+              <p className="text-sm text-ink-muted">
+                Want the technical details behind Paystack verification?{" "}
+                <Link
+                  href="/how-it-works"
+                  className="font-semibold text-ink underline underline-offset-4 hover:text-accent"
+                >
+                  Read how PadiBooks works under the hood
+                </Link>
+                .
+              </p>
+            </Reveal>
           </div>
         </section>
 
         {/* Bottom Action Band */}
         <section className="mx-auto max-w-[1200px] px-4 sm:px-8 py-16">
-          <div className="rounded-[12px] bg-surface-ink text-on-ink p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-[52ch]">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-balance">
-                Start your own private book, or explore the sample shop first.
-              </h2>
-              <p className="text-base text-on-ink-muted">
-                Every sale stays in your browser’s private book. Switch between
-                your book and the sample shop anytime.
-              </p>
+          <Reveal>
+            <div className="rounded-[12px] bg-surface-ink text-on-ink p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-[52ch]">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-balance">
+                  Start your own private book, or explore the sample shop first.
+                </h2>
+                <p className="text-base text-on-ink-muted">
+                  Every sale stays in your browser’s private book. Switch between
+                  your book and the sample shop anytime.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                <Link
+                  href="/book"
+                  className="group min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover"
+                >
+                  <span>Start my own book</span>
+                  <ArrowRight
+                    className="size-4 transition-transform duration-200 group-hover:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <Link
+                  href="/book?mode=sample"
+                  className="min-h-[48px] px-6 inline-flex items-center justify-center rounded-[8px] bg-surface text-base font-semibold text-ink hover:bg-surface-muted"
+                >
+                  Try a sample shop
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <Link
-                href="/book"
-                className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover"
-              >
-                <span>Start my own book</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/book?mode=sample"
-                className="min-h-[48px] px-6 inline-flex items-center justify-center rounded-[8px] bg-surface text-base font-semibold text-ink hover:bg-surface-muted"
-              >
-                Try a sample shop
-              </Link>
-            </div>
-          </div>
+          </Reveal>
         </section>
       </main>
 

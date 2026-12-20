@@ -46,6 +46,8 @@
   html {
     color-scheme: light;
     font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
   }
 
   body {
@@ -87,9 +89,71 @@
 
 /* Signature in-text highlight: Nigerian merchant cashbook double-ruled closing tally */
 .tally-mark {
+  position: relative;
   display: inline-block;
-  border-bottom: 3px double var(--accent);
-  padding-bottom: 2px;
+  padding-bottom: 3px;
+}
+
+.tally-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-top: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  transform-origin: left center;
+  animation: tallyRuleIn 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes tallyRuleIn {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* Purposeful card content swap transition (tab / language switch) */
+@keyframes panelSwapIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-swap {
+  animation: panelSwapIn 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Scroll-triggered cashbook reveal (GPU-only transform + opacity) */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition-property: opacity, transform;
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Printed clearance stamp border for verified dispatch verdicts */
