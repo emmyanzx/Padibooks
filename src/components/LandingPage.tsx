@@ -164,10 +164,9 @@ export function LandingPage() {
             {/* Left column: Clear human pitch */}
             <div className="lg:col-span-6 space-y-6 lg:pt-4">
               <h1 className="font-display text-4xl sm:text-5xl font-bold leading-[1.08] tracking-[-0.02em] text-ink text-balance">
-                Stop losing money to{" "}
-                <span className="tally-mark text-accent">
-                  “I go pay you Friday.”
-                </span>
+                Remember{" "}
+                <span className="tally-mark text-accent">who owes you,</span>{" "}
+                without a paper notebook.
               </h1>
 
               <p className="text-lg text-ink-muted leading-relaxed max-w-[52ch] text-pretty">
