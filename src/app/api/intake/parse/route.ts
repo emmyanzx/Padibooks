@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { runIntakePipeline } from "@/lib/ai/intake";
+import { attachBookCookie, resolveRequestBook } from "@/lib/book-session";
 import { DEMO_SAMPLES } from "@/lib/samples";
 import {
   IntakeSourceSchema,
   SUPPORTED_INTAKE_LANGUAGES,
   type SupportedLanguage,
 } from "@/lib/schemas";
-import { ledgerStore } from "@/lib/store";
+import { getBookStore } from "@/lib/store";
 
 export const runtime = "nodejs";
 
@@ -22,8 +23,10 @@ function normalizeLanguage(value: unknown): SupportedLanguage {
 
 export async function POST(request: NextRequest) {
   try {
+    const { bookId, mode, bookKey, isNewCookie } = resolveRequestBook(request);
+    const store = getBookStore(bookKey, { seedIfEmpty: mode === "sample" });
     const contentType = request.headers.get("content-type") ?? "";
-    const history = await ledgerStore.listTransactions();
+    const history = await store.listTransactions();
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
@@ -37,7 +40,7 @@ export async function POST(request: NextRequest) {
       if (audioFile instanceof Blob && audioFile.size > 0) {
         if (audioFile.size > 10 * 1024 * 1024) {
           return NextResponse.json(
-            { error: "Audio clip must be under 10MB." },
+            { error: "Voice note is too long. Please keep it under 10MB." },
             { status: 400 },
           );
         }
@@ -48,7 +51,7 @@ export async function POST(request: NextRequest) {
 
       if (!audioBase64 && !text) {
         return NextResponse.json(
-          { error: "Provide a voice recording or a text transcript to parse." },
+          { error: "Record a voice note or paste a WhatsApp message first." },
           { status: 400 },
         );
       }
@@ -62,7 +65,8 @@ export async function POST(request: NextRequest) {
         history,
       });
 
-      return NextResponse.json(result);
+      const res = NextResponse.json(result);
+      return isNewCookie ? attachBookCookie(res, bookId) : res;
     }
 
     const body = (await request.json()) as {
@@ -79,7 +83,7 @@ export async function POST(request: NextRequest) {
     if (body.sampleId) {
       const sample = DEMO_SAMPLES.find((s) => s.id === body.sampleId);
       if (!sample) {
-        return NextResponse.json({ error: "Unknown demo sample." }, { status: 404 });
+        return NextResponse.json({ error: "Sample not found." }, { status: 404 });
       }
       text = sample.transcript;
       language = sample.language;
@@ -88,7 +92,7 @@ export async function POST(request: NextRequest) {
 
     if (!text) {
       return NextResponse.json(
-        { error: "Paste a WhatsApp order, speak a voice note, or pick a sample." },
+        { error: "Say who bought from you, or paste a WhatsApp message." },
         { status: 400 },
       );
     }
@@ -99,9 +103,10 @@ export async function POST(request: NextRequest) {
       source,
       history,
     });
-    return NextResponse.json(result);
+    const res = NextResponse.json(result);
+    return isNewCookie ? attachBookCookie(res, bookId) : res;
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to parse intake.";
+    const message = error instanceof Error ? error.message : "Could not read that sale.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

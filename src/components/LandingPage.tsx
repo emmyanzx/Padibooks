@@ -1,0 +1,536 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  MessageCircle,
+  Mic,
+  ShieldCheck,
+} from "lucide-react";
+import type { SupportedLanguage } from "@/lib/schemas";
+
+interface HeroScenario {
+  id: string;
+  tabLabel: string;
+  spoken: string;
+  customer: string;
+  itemSummary: string;
+  paidNow: string;
+  balanceDue: string;
+  dueLabel: string;
+  historyFact: string;
+  whatsappPreview: string;
+}
+
+const HERO_SCENARIOS: HeroScenario[] = [
+  {
+    id: "pidgin",
+    tabLabel: "Pidgin voice",
+    spoken:
+      "“Mama Ngozi carry 3 bags of rice for 240k, she drop 100k cash, balance 140k Friday.”",
+    customer: "Mama Ngozi",
+    itemSummary: "3 bags of rice",
+    paidNow: "₦100,000 paid",
+    balanceDue: "₦140,000",
+    dueLabel: "Due Friday",
+    historyFact: "Paid late 2 of 3 times",
+    whatsappPreview:
+      "Good day Mama Ngozi, na gentle reminder for your balance of ₦140,000 (3 bags of rice, due Friday). You fit pay sharp-sharp here: paystack.com/pay/pb-rice",
+  },
+  {
+    id: "english",
+    tabLabel: "English voice",
+    spoken:
+      "“Tunde Autos bought 4 brake pads at 25k each, paying 40k now and 60k next Tuesday.”",
+    customer: "Tunde Autos",
+    itemSummary: "4 brake pads",
+    paidNow: "₦40,000 paid",
+    balanceDue: "₦60,000",
+    dueLabel: "Due Tuesday",
+    historyFact: "Always pays on time",
+    whatsappPreview:
+      "Hello Tunde Autos, friendly reminder for your balance of ₦60,000 (4 brake pads, due Tuesday). Pay easily via Paystack here: paystack.com/pay/pb-auto",
+  },
+  {
+    id: "whatsapp",
+    tabLabel: "WhatsApp paste",
+    spoken:
+      "“Aisha Fabrics: Abeg send 5 yards Ankara 45k, I go send money before evening.”",
+    customer: "Aisha Fabrics",
+    itemSummary: "5 yards Ankara",
+    paidNow: "₦0 paid",
+    balanceDue: "₦45,000",
+    dueLabel: "Due this evening",
+    historyFact: "New customer",
+    whatsappPreview:
+      "Hello Aisha Fabrics, your order for 5 yards Ankara is ready. Balance is ₦45,000. Use this Paystack link to settle and get your receipt: paystack.com/pay/pb-ankara",
+  },
+];
+
+const LANGUAGE_PREVIEWS: {
+  id: SupportedLanguage;
+  label: string;
+  beta?: boolean;
+  message: string;
+}[] = [
+  {
+    id: "pidgin",
+    label: "Pidgin",
+    message:
+      "How far Emeka, gentle reminder say ₦130,000 balance still remain for your 2 cartons of oil (due Friday). Tap this Paystack link make you clear am sharp-sharp: paystack.com/pay/pb-demo",
+  },
+  {
+    id: "english",
+    label: "English",
+    message:
+      "Hello Emeka, this is a friendly reminder that your balance of ₦130,000 for 2 cartons of oil is due Friday. You can pay securely using this Paystack link: paystack.com/pay/pb-demo",
+  },
+  {
+    id: "igbo",
+    label: "Igbo",
+    beta: true,
+    message:
+      "Ndewo Emeka, biko cheta na ụgwọ fọdụrụ bụ ₦130,000 maka ahịa gị (due Friday). Pịa link Paystack a ka ị kwụọ ya ngwa ngwa: paystack.com/pay/pb-demo",
+  },
+  {
+    id: "yoruba",
+    label: "Yoruba",
+    beta: true,
+    message:
+      "Ẹ káàárọ̀ Emeka, ìránnilétí kékeré ni pé owó tó kù jẹ́ ₦130,000 fún ọjà rẹ (due Friday). Tẹ link Paystack yìí láti san án ní kíákíá: paystack.com/pay/pb-demo",
+  },
+  {
+    id: "hausa",
+    label: "Hausa",
+    beta: true,
+    message:
+      "Sannu Emeka, tunatarwa ce cewa sauran kuɗin kayanka ₦130,000 ne (due Friday). Danna wannan hanyar Paystack domin biya cikin sauƙi: paystack.com/pay/pb-demo",
+  },
+];
+
+export function LandingPage() {
+  const [scenarioId, setScenarioId] = useState<string>(HERO_SCENARIOS[0].id);
+  const [langId, setLangId] = useState<SupportedLanguage>("pidgin");
+
+  const activeScenario =
+    HERO_SCENARIOS.find((s) => s.id === scenarioId) ?? HERO_SCENARIOS[0];
+  const activeLang =
+    LANGUAGE_PREVIEWS.find((l) => l.id === langId) ?? LANGUAGE_PREVIEWS[0];
+
+  return (
+    <div className="min-h-dvh bg-bg text-ink flex flex-col">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-20 bg-surface border-b border-line">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 min-h-[44px] font-display text-lg font-bold text-ink"
+          >
+            <span className="inline-flex size-8 items-center justify-center rounded-[6px] bg-surface-ink text-on-ink">
+              <BookOpen className="size-4" aria-hidden="true" />
+            </span>
+            <span>PadiBooks</span>
+          </Link>
+
+          <nav
+            aria-label="Main navigation"
+            className="flex items-center gap-2 sm:gap-5"
+          >
+            <Link
+              href="/how-it-works"
+              className="min-h-[44px] px-2 inline-flex items-center text-sm font-semibold text-ink-muted hover:text-ink"
+            >
+              How it works
+            </Link>
+            <Link
+              href="/book"
+              className="min-h-[44px] px-4 inline-flex items-center rounded-[8px] bg-accent text-sm font-semibold text-on-ink hover:bg-accent-hover"
+            >
+              Open my book
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* Asymmetric Hero */}
+        <section className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left column: Clear human pitch */}
+            <div className="lg:col-span-6 space-y-6 lg:pt-4">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold leading-[1.08] tracking-[-0.02em] text-ink text-balance">
+                Stop losing money to{" "}
+                <span className="tally-mark text-accent">
+                  “I go pay you Friday.”
+                </span>
+              </h1>
+
+              <p className="text-lg text-ink-muted leading-relaxed max-w-[52ch] text-pretty">
+                Talk in Pidgin, English, Igbo, Yoruba, or Hausa—or paste a
+                WhatsApp order. PadiBooks writes down who owes you, reminds them
+                on WhatsApp, and clears the debt automatically when they pay
+                through your Paystack link.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                <Link
+                  href="/book"
+                  className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover"
+                >
+                  <span>Start my own book</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/book?mode=sample"
+                  className="min-h-[48px] px-6 inline-flex items-center justify-center rounded-[8px] bg-surface border border-line-strong text-base font-semibold text-ink hover:bg-surface-muted"
+                >
+                  Try a sample shop
+                </Link>
+              </div>
+
+              <p className="text-sm text-ink-muted max-w-[48ch]">
+                No sign-up needed to start. Your own book opens empty and stays
+                private to this browser, while the sample shop lets you test
+                everything in 30 seconds.
+              </p>
+            </div>
+
+            {/* Right column: Live Interactive Cashbook & WhatsApp Proof */}
+            <div className="lg:col-span-6">
+              <div className="rounded-[12px] bg-surface border border-line p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-ink">
+                    See how a 5-second voice note becomes a reminder
+                  </span>
+                  <div
+                    role="tablist"
+                    aria-label="Sample trader messages"
+                    className="flex flex-wrap gap-1.5"
+                  >
+                    {HERO_SCENARIOS.map((s) => {
+                      const active = s.id === activeScenario.id;
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setScenarioId(s.id)}
+                          className={`min-h-[40px] px-3 rounded-[6px] text-xs font-semibold ${
+                            active
+                              ? "bg-surface-ink text-on-ink"
+                              : "bg-bg text-ink-muted hover:text-ink"
+                          }`}
+                        >
+                          {s.tabLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Spoken input */}
+                <div className="rounded-[8px] bg-bg p-4 space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+                    <Mic className="size-3.5 text-accent" aria-hidden="true" />
+                    <span>What you say or paste</span>
+                  </div>
+                  <p className="font-display text-base font-semibold text-ink leading-snug">
+                    {activeScenario.spoken}
+                  </p>
+                </div>
+
+                {/* Ledger card output */}
+                <div className="rounded-[8px] border border-line p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-display text-lg font-bold text-ink">
+                        {activeScenario.customer}
+                      </p>
+                      <p className="text-sm text-ink-muted">
+                        {activeScenario.itemSummary} ({activeScenario.paidNow})
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-ink-muted">Owes you</p>
+                      <p className="font-display text-xl font-bold text-danger tabular-nums">
+                        {activeScenario.balanceDue}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted pt-2 border-t border-line">
+                    <span>{activeScenario.dueLabel}</span>
+                    <span className="font-semibold text-ink">
+                      {activeScenario.historyFact}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Ready WhatsApp chase */}
+                <div className="rounded-[8px] bg-surface-ink text-on-ink p-4 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-ink-muted">
+                    <MessageCircle className="size-3.5" aria-hidden="true" />
+                    <span>Ready to send on WhatsApp</span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-on-ink">
+                    {activeScenario.whatsappPreview}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Notebooks vs PadiBooks (Asymmetric Contrast) */}
+        <section className="bg-surface py-16 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-8 space-y-10">
+            <div className="max-w-[58ch] space-y-3">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-ink text-balance">
+                Paper notebooks forget. Customers hope you forget too.
+              </h2>
+              <p className="text-base text-ink-muted text-pretty">
+                When the shop is busy, you do not have time to open a spreadsheet
+                or type a long invoice. You need to record a credit sale in five
+                seconds and know who to follow up with on Friday.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 rounded-[12px] bg-bg p-6 sm:p-8 space-y-4">
+                <h3 className="font-display text-xl font-bold text-ink">
+                  What happens without a book
+                </h3>
+                <ul className="space-y-3 text-base text-ink-muted">
+                  <li>
+                    Credit orders stay buried in voice notes and WhatsApp chats
+                    from three weeks ago.
+                  </li>
+                  <li>
+                    You keep giving goods on credit to people who still owe you
+                    from last month.
+                  </li>
+                  <li>
+                    Chasing money feels awkward, so balances sit unpaid until
+                    they disappear.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="lg:col-span-7 rounded-[12px] bg-surface border border-line p-6 sm:p-8 space-y-5">
+                <h3 className="font-display text-xl font-bold text-ink">
+                  What PadiBooks does in one hand
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-ink">
+                      Speak while packing goods
+                    </p>
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      Say “280k” or “1.5m” in Pidgin or English. PadiBooks turns
+                      it into clean Naira figures and lets you fix any mistake
+                      before saving.
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-ink">
+                      See honest customer history
+                    </p>
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      No made-up scores. PadiBooks tells you plain facts: “New
+                      customer”, “Always on time”, or “Paid late 2 of 3 times”.
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-ink">
+                      One tap to remind on WhatsApp
+                    </p>
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      Your “Owes me” list puts the oldest unpaid balances at the
+                      top with a polite reminder and Paystack pay link ready to
+                      send.
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-ink">
+                      Live receipt you can share
+                    </p>
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      Every sale gets its own receipt page that updates to
+                      “Payment confirmed” the moment Paystack confirms the
+                      payment.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: 5-Language WhatsApp Reminder Preview */}
+        <section className="mx-auto max-w-[1200px] px-4 sm:px-8 py-16 sm:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <h2 className="font-display text-3xl font-bold leading-tight text-ink text-balance">
+                Remind them politely, in the language they speak.
+              </h2>
+              <p className="text-base text-ink-muted text-pretty">
+                Pick Pidgin, English, Igbo, Yoruba, or Hausa. One tap opens
+                WhatsApp with the exact balance and payment link already typed
+                out for you.
+              </p>
+
+              <div
+                role="tablist"
+                aria-label="Reminder languages"
+                className="flex flex-wrap gap-2 pt-2"
+              >
+                {LANGUAGE_PREVIEWS.map((lang) => {
+                  const selected = lang.id === activeLang.id;
+                  return (
+                    <button
+                      key={lang.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setLangId(lang.id)}
+                      className={`min-h-[44px] px-4 rounded-[8px] text-sm font-semibold ${
+                        selected
+                          ? "bg-surface-ink text-on-ink"
+                          : "bg-surface border border-line text-ink hover:bg-surface-muted"
+                      }`}
+                    >
+                      {lang.label}
+                      {lang.beta ? " (Beta)" : ""}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="rounded-[12px] bg-surface border border-line p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                  <span className="font-semibold text-ink">
+                    WhatsApp message preview ({activeLang.label})
+                  </span>
+                  <span>Opens directly in WhatsApp</span>
+                </div>
+                <div className="rounded-[10px] bg-accent-soft p-5 text-base text-ink leading-relaxed">
+                  {activeLang.message}
+                </div>
+                <p className="text-sm text-ink-muted">
+                  Works with regular WhatsApp on any Android phone or iPhone.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4: Honest Payment Proof */}
+        <section className="bg-surface py-16 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-8 space-y-8">
+            <div className="max-w-[60ch] space-y-3">
+              <h2 className="font-display text-3xl font-bold leading-tight text-ink text-balance">
+                Honest about how payments get confirmed.
+              </h2>
+              <p className="text-base text-ink-muted text-pretty">
+                We do not make promises an app cannot keep. Here is exactly how
+                PadiBooks tracks paid balances.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
+                <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                  <span>Paid through your Paystack link</span>
+                </div>
+                <p className="text-base text-ink leading-relaxed">
+                  When your customer pays using the Paystack link inside your
+                  WhatsApp reminder, Paystack notifies PadiBooks directly. Your
+                  book clears the debt automatically and stamps the receipt{" "}
+                  <strong className="font-semibold">Payment confirmed</strong>.
+                  Fake transfer screenshots cannot trigger it.
+                </p>
+              </div>
+
+              <div className="rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
+                <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Check className="size-4" aria-hidden="true" />
+                  <span>Paid in cash or direct bank transfer</span>
+                </div>
+                <p className="text-base text-ink leading-relaxed">
+                  If your customer hands you cash or transfers straight to your
+                  bank or OPay account outside the link, open the sale and tap{" "}
+                  <strong className="font-semibold">Mark paid</strong>. Your
+                  book records the payment right away so your totals stay true.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm text-ink-muted">
+              Want the technical details behind Paystack verification?{" "}
+              <Link
+                href="/how-it-works"
+                className="font-semibold text-ink underline underline-offset-4 hover:text-accent"
+              >
+                Read how PadiBooks works under the hood
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+
+        {/* Bottom Action Band */}
+        <section className="mx-auto max-w-[1200px] px-4 sm:px-8 py-16">
+          <div className="rounded-[12px] bg-surface-ink text-on-ink p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-[52ch]">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-balance">
+                Start your own private book, or explore the sample shop first.
+              </h2>
+              <p className="text-base text-on-ink-muted">
+                Every sale stays in your browser’s private book. Switch between
+                your book and the sample shop anytime.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <Link
+                href="/book"
+                className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover"
+              >
+                <span>Start my own book</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/book?mode=sample"
+                className="min-h-[48px] px-6 inline-flex items-center justify-center rounded-[8px] bg-surface text-base font-semibold text-ink hover:bg-surface-muted"
+              >
+                Try a sample shop
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-ink-muted">
+          <span>PadiBooks — Voice credit book for Nigerian traders.</span>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/book" className="hover:text-ink">
+              My book
+            </Link>
+            <Link href="/book?mode=sample" className="hover:text-ink">
+              Sample shop
+            </Link>
+            <Link href="/how-it-works" className="hover:text-ink">
+              How it works
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

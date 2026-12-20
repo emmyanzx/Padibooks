@@ -5,7 +5,7 @@ out/
 .env
 .env*
 !.env.example
-data/padibooks.json
+data/*.json
 *.log
 .DS_Store
 

@@ -15,13 +15,19 @@ interface LedgerState {
   processedWebhookKeys: string[];
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "padibooks.json");
-const REDIS_KEY = "padibooks:ledger:v1";
+interface LocalMultiStore {
+  books: Record<string, LedgerState>;
+  refIndex: Record<string, string>;
+}
 
-// Survive Next.js dev HMR reloads locally
+const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_FILE = path.join(DATA_DIR, "padibooks-books.json");
+const DEFAULT_BOOK_KEY = "default";
+const REDIS_BOOK_PREFIX = "padibooks:v2:book:";
+const REDIS_REF_PREFIX = "padibooks:v2:ref:";
+
 const globalStore = globalThis as unknown as {
-  __padibooksState?: LedgerState;
+  __padibooksMulti?: LocalMultiStore;
   __padibooksRedis?: Redis | null;
 };
 
@@ -57,89 +63,155 @@ function getRedisClient(): Redis | null {
   return null;
 }
 
-function loadLocalState(): LedgerState {
-  if (globalStore.__padibooksState) {
-    return globalStore.__padibooksState;
+function getLocalStore(): LocalMultiStore {
+  if (globalStore.__padibooksMulti) {
+    return globalStore.__padibooksMulti;
   }
 
   try {
     if (fs.existsSync(DATA_FILE)) {
       const raw = fs.readFileSync(DATA_FILE, "utf8");
-      const parsed = JSON.parse(raw) as LedgerState;
-      if (Array.isArray(parsed.transactions)) {
-        globalStore.__padibooksState = {
-          transactions: parsed.transactions,
-          processedWebhookKeys: Array.isArray(parsed.processedWebhookKeys)
-            ? parsed.processedWebhookKeys
-            : [],
+      const parsed = JSON.parse(raw) as Partial<LocalMultiStore>;
+      if (parsed && typeof parsed.books === "object" && parsed.books !== null) {
+        globalStore.__padibooksMulti = {
+          books: parsed.books,
+          refIndex:
+            typeof parsed.refIndex === "object" && parsed.refIndex !== null
+              ? parsed.refIndex
+              : {},
         };
-        return globalStore.__padibooksState;
+        return globalStore.__padibooksMulti;
       }
     }
   } catch {
-    // Fall back to fresh seeded state if disk is read-only or corrupt
+    // Fall back to fresh in-memory store
   }
 
-  const fresh: LedgerState = {
-    transactions: buildSeedTransactions(),
-    processedWebhookKeys: [],
-  };
-  globalStore.__padibooksState = fresh;
-  persistLocalState(fresh);
-  return fresh;
+  globalStore.__padibooksMulti = { books: {}, refIndex: {} };
+  return globalStore.__padibooksMulti;
 }
 
-function persistLocalState(state: LedgerState): void {
-  globalStore.__padibooksState = state;
+function persistLocalStore(store: LocalMultiStore): void {
+  globalStore.__padibooksMulti = store;
+  if (process.env.NODE_ENV === "test" || process.env.VITEST) {
+    return;
+  }
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2), "utf8");
+    fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), "utf8");
   } catch {
     // Read-only filesystem in serverless containers
   }
 }
 
-async function loadState(): Promise<LedgerState> {
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      const remote = await redis.get<LedgerState>(REDIS_KEY);
-      if (remote && Array.isArray(remote.transactions)) {
-        const normalized: LedgerState = {
-          transactions: remote.transactions,
-          processedWebhookKeys: Array.isArray(remote.processedWebhookKeys)
-            ? remote.processedWebhookKeys
-            : [],
-        };
-        globalStore.__padibooksState = normalized;
-        return normalized;
-      }
-      const seeded: LedgerState = {
-        transactions: buildSeedTransactions(),
-        processedWebhookKeys: [],
-      };
-      await redis.set(REDIS_KEY, seeded);
-      globalStore.__padibooksState = seeded;
-      return seeded;
-    } catch {
-      // Gracefully fall back to local/in-memory state if Redis is unreachable
-    }
-  }
-  return loadLocalState();
+function normalizeState(raw: Partial<LedgerState> | null | undefined): LedgerState | null {
+  if (!raw || !Array.isArray(raw.transactions)) return null;
+  return {
+    transactions: raw.transactions,
+    processedWebhookKeys: Array.isArray(raw.processedWebhookKeys)
+      ? raw.processedWebhookKeys
+      : [],
+  };
 }
 
-async function saveState(state: LedgerState): Promise<void> {
+async function indexReferences(bookKey: string, transactions: TransactionRecord[]): Promise<void> {
+  const local = getLocalStore();
+  for (const tx of transactions) {
+    local.refIndex[tx.reference.toLowerCase()] = bookKey;
+  }
+  const redis = getRedisClient();
+  if (redis) {
+    await Promise.all(
+      transactions.map((tx) =>
+        redis
+          .set(`${REDIS_REF_PREFIX}${tx.reference.toLowerCase()}`, bookKey)
+          .catch(() => null),
+      ),
+    );
+  }
+}
+
+async function loadBookState(bookKey: string, seedIfEmpty: boolean): Promise<LedgerState> {
+  const redis = getRedisClient();
+  const local = getLocalStore();
+
+  if (redis) {
+    try {
+      const remote = normalizeState(
+        await redis.get<LedgerState>(`${REDIS_BOOK_PREFIX}${bookKey}`),
+      );
+      if (remote) {
+        local.books[bookKey] = remote;
+        return remote;
+      }
+    } catch {
+      // Fall through to local/fresh state
+    }
+  }
+
+  const existingLocal = normalizeState(local.books[bookKey]);
+  if (existingLocal) {
+    return existingLocal;
+  }
+
+  const fresh: LedgerState = {
+    transactions: seedIfEmpty ? buildSeedTransactions() : [],
+    processedWebhookKeys: [],
+  };
+  await saveBookState(bookKey, fresh);
+  return fresh;
+}
+
+async function saveBookState(bookKey: string, state: LedgerState): Promise<void> {
+  const local = getLocalStore();
+  local.books[bookKey] = state;
+  for (const tx of state.transactions) {
+    local.refIndex[tx.reference.toLowerCase()] = bookKey;
+  }
+
   const redis = getRedisClient();
   if (redis) {
     try {
-      await redis.set(REDIS_KEY, state);
+      await redis.set(`${REDIS_BOOK_PREFIX}${bookKey}`, state);
+      await indexReferences(bookKey, state.transactions);
     } catch {
-      // Keep in-memory state updated even if transient Redis write fails
+      // Keep local state updated even if Redis write fails
     }
   }
-  persistLocalState(state);
+  persistLocalStore(local);
+}
+
+async function resolveBookKeyByReference(reference: string): Promise<string | null> {
+  const norm = reference.trim().toLowerCase();
+  const local = getLocalStore();
+  if (local.refIndex[norm]) {
+    return local.refIndex[norm];
+  }
+
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const found = await redis.get<string>(`${REDIS_REF_PREFIX}${norm}`);
+      if (found) {
+        local.refIndex[norm] = found;
+        return found;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // Fallback scan across loaded books (and default seeded book)
+  await loadBookState(DEFAULT_BOOK_KEY, true);
+  for (const [key, state] of Object.entries(local.books)) {
+    if (state.transactions.some((tx) => tx.reference.toLowerCase() === norm)) {
+      local.refIndex[norm] = key;
+      return key;
+    }
+  }
+  return null;
 }
 
 export function generateReference(customerName: string): string {
@@ -159,117 +231,227 @@ export interface SettlementResult {
   transaction: TransactionRecord | null;
 }
 
-export const ledgerStore = {
-  async listTransactions(): Promise<TransactionRecord[]> {
-    const state = await loadState();
-    return [...state.transactions].sort(
-      (a, b) =>
-        new Date(b.createdAtIso).getTime() - new Date(a.createdAtIso).getTime(),
-    );
-  },
+export interface LedgerMetrics {
+  verifiedRevenue: number;
+  outstandingCredit: number;
+  awaitingSettlementCount: number;
+  clearedCount: number;
+  totalTransactions: number;
+  debtorCount: number;
+  oldestUnpaidDays: number;
+}
 
-  async getTransactionByRef(
-    reference: string,
-  ): Promise<TransactionRecord | null> {
-    const state = await loadState();
-    return (
-      state.transactions.find(
-        (tx) => tx.reference.toLowerCase() === reference.trim().toLowerCase(),
-      ) ?? null
-    );
-  },
+export function getBookStore(
+  bookKey: string,
+  options: { seedIfEmpty?: boolean } = {},
+) {
+  const seedIfEmpty = options.seedIfEmpty ?? bookKey.startsWith("sample:");
 
-  async createTransaction(
-    record: TransactionRecord,
-  ): Promise<TransactionRecord> {
-    const state = await loadState();
-    state.transactions.unshift(record);
-    await saveState(state);
-    return record;
-  },
+  return {
+    bookKey,
 
-  async settleByReference(input: {
-    reference: string;
-    amountNaira: number;
-    signaturePrefix: string;
-    idempotencyKey?: string;
-    settledAtIso?: string;
-  }): Promise<SettlementResult> {
-    const state = await loadState();
-    const tx = state.transactions.find(
-      (item) =>
-        item.reference.toLowerCase() === input.reference.trim().toLowerCase(),
-    );
-    if (!tx) {
-      return { found: false, alreadySettled: false, transaction: null };
-    }
+    async listTransactions(): Promise<TransactionRecord[]> {
+      const state = await loadBookState(bookKey, seedIfEmpty);
+      return [...state.transactions].sort(
+        (a, b) =>
+          new Date(b.createdAtIso).getTime() - new Date(a.createdAtIso).getTime(),
+      );
+    },
 
-    const dedupeKey =
-      input.idempotencyKey ?? `${tx.reference}:${input.amountNaira}`;
-    if (
-      tx.status === "cleared_to_dispatch" ||
-      state.processedWebhookKeys.includes(dedupeKey)
-    ) {
-      return { found: true, alreadySettled: true, transaction: tx };
-    }
+    async getTransactionByRef(
+      reference: string,
+    ): Promise<TransactionRecord | null> {
+      const state = await loadBookState(bookKey, seedIfEmpty);
+      return (
+        state.transactions.find(
+          (tx) => tx.reference.toLowerCase() === reference.trim().toLowerCase(),
+        ) ?? null
+      );
+    },
 
-    const nowIso = input.settledAtIso ?? new Date().toISOString();
-    const addedPayment = Math.max(0, Math.round(input.amountNaira));
-    tx.amountPaidVerified = Math.min(
-      tx.totalAmount,
-      tx.amountPaidVerified + addedPayment,
-    );
-    tx.amountClaimedUnverified = Math.max(
-      0,
-      tx.amountClaimedUnverified - addedPayment,
-    );
-    tx.balanceDue = Math.max(0, tx.totalAmount - tx.amountPaidVerified);
-    tx.webhookVerifiedAtIso = nowIso;
-    tx.webhookSignaturePrefix = input.signaturePrefix;
+    async createTransaction(
+      record: TransactionRecord,
+    ): Promise<TransactionRecord> {
+      const state = await loadBookState(bookKey, seedIfEmpty);
+      state.transactions.unshift(record);
+      await saveBookState(bookKey, state);
+      return record;
+    },
 
-    const nextStatus: TransactionStatus =
-      tx.balanceDue === 0 ? "cleared_to_dispatch" : "partial_credit";
-    tx.status = nextStatus;
-    if (nextStatus === "cleared_to_dispatch") {
-      tx.settledAtIso = nowIso;
-    }
+    async settleByReference(input: {
+      reference: string;
+      amountNaira: number;
+      signaturePrefix: string;
+      idempotencyKey?: string;
+      settledAtIso?: string;
+    }): Promise<SettlementResult> {
+      const state = await loadBookState(bookKey, seedIfEmpty);
+      const tx = state.transactions.find(
+        (item) =>
+          item.reference.toLowerCase() === input.reference.trim().toLowerCase(),
+      );
+      if (!tx) {
+        return { found: false, alreadySettled: false, transaction: null };
+      }
 
-    state.processedWebhookKeys.push(dedupeKey);
-    await saveState(state);
-    return { found: true, alreadySettled: false, transaction: tx };
-  },
+      const dedupeKey =
+        input.idempotencyKey ?? `${tx.reference}:${input.amountNaira}`;
+      if (
+        tx.status === "cleared_to_dispatch" ||
+        state.processedWebhookKeys.includes(dedupeKey)
+      ) {
+        return { found: true, alreadySettled: true, transaction: tx };
+      }
 
-  async listCustomerProfiles(): Promise<CustomerTrustProfile[]> {
-    return listAllCustomerProfiles(await this.listTransactions());
-  },
+      const nowIso = input.settledAtIso ?? new Date().toISOString();
+      const addedPayment = Math.max(0, Math.round(input.amountNaira));
+      tx.amountPaidVerified = Math.min(
+        tx.totalAmount,
+        tx.amountPaidVerified + addedPayment,
+      );
+      tx.amountClaimedUnverified = Math.max(
+        0,
+        tx.amountClaimedUnverified - addedPayment,
+      );
+      tx.balanceDue = Math.max(0, tx.totalAmount - tx.amountPaidVerified);
+      tx.webhookVerifiedAtIso = nowIso;
+      tx.webhookSignaturePrefix = input.signaturePrefix;
+      tx.settlementChannel = "paystack_verified";
 
-  async getMetrics() {
-    const txs = await this.listTransactions();
-    const verifiedRevenue = txs.reduce(
-      (sum, tx) => sum + tx.amountPaidVerified,
-      0,
-    );
-    const outstandingCredit = txs.reduce((sum, tx) => sum + tx.balanceDue, 0);
-    const awaitingSettlementCount = txs.filter(
-      (tx) => tx.status === "awaiting_settlement",
-    ).length;
-    const clearedCount = txs.filter(
-      (tx) => tx.status === "cleared_to_dispatch",
-    ).length;
-    return {
-      verifiedRevenue,
-      outstandingCredit,
-      awaitingSettlementCount,
-      clearedCount,
-      totalTransactions: txs.length,
-    };
-  },
+      const nextStatus: TransactionStatus =
+        tx.balanceDue === 0 ? "cleared_to_dispatch" : "partial_credit";
+      tx.status = nextStatus;
+      if (nextStatus === "cleared_to_dispatch") {
+        tx.settledAtIso = nowIso;
+      }
 
-  async resetToSeed(): Promise<void> {
-    const fresh: LedgerState = {
-      transactions: buildSeedTransactions(),
-      processedWebhookKeys: [],
-    };
-    await saveState(fresh);
-  },
-};
+      state.processedWebhookKeys.push(dedupeKey);
+      await saveBookState(bookKey, state);
+      return { found: true, alreadySettled: false, transaction: tx };
+    },
+
+    async recordManualPayment(input: {
+      reference: string;
+      amountNaira: number;
+      method: "cash" | "bank_transfer";
+    }): Promise<SettlementResult> {
+      const state = await loadBookState(bookKey, seedIfEmpty);
+      const tx = state.transactions.find(
+        (item) =>
+          item.reference.toLowerCase() === input.reference.trim().toLowerCase(),
+      );
+      if (!tx) {
+        return { found: false, alreadySettled: false, transaction: null };
+      }
+      if (tx.balanceDue <= 0) {
+        return { found: true, alreadySettled: true, transaction: tx };
+      }
+
+      const nowIso = new Date().toISOString();
+      const added = Math.max(0, Math.round(input.amountNaira));
+      tx.amountPaidVerified = Math.min(
+        tx.totalAmount,
+        tx.amountPaidVerified + added,
+      );
+      tx.amountClaimedUnverified = Math.max(
+        0,
+        tx.amountClaimedUnverified - added,
+      );
+      tx.balanceDue = Math.max(0, tx.totalAmount - tx.amountPaidVerified);
+      tx.settlementChannel =
+        tx.settlementChannel === "paystack_verified"
+          ? "paystack_verified"
+          : "merchant_manual";
+
+      const nextStatus: TransactionStatus =
+        tx.balanceDue === 0 ? "cleared_to_dispatch" : "partial_credit";
+      tx.status = nextStatus;
+      if (nextStatus === "cleared_to_dispatch") {
+        tx.settledAtIso = nowIso;
+      }
+
+      await saveBookState(bookKey, state);
+      return { found: true, alreadySettled: false, transaction: tx };
+    },
+
+    async listCustomerProfiles(): Promise<CustomerTrustProfile[]> {
+      return listAllCustomerProfiles(await this.listTransactions());
+    },
+
+    async getMetrics(): Promise<LedgerMetrics> {
+      const txs = await this.listTransactions();
+      const verifiedRevenue = txs.reduce(
+        (sum, tx) => sum + tx.amountPaidVerified,
+        0,
+      );
+      const outstandingCredit = txs.reduce((sum, tx) => sum + tx.balanceDue, 0);
+      const awaitingSettlementCount = txs.filter(
+        (tx) => tx.status === "awaiting_settlement",
+      ).length;
+      const clearedCount = txs.filter(
+        (tx) => tx.status === "cleared_to_dispatch",
+      ).length;
+      const unpaid = txs.filter((tx) => tx.balanceDue > 0);
+      const debtorNames = new Set(
+        unpaid.map((tx) => tx.customerName.trim().toLowerCase()),
+      );
+      const nowMs = Date.now();
+      const oldestUnpaidDays = unpaid.reduce((maxDays, tx) => {
+        const ageDays = Math.max(
+          tx.daysLate,
+          Math.floor((nowMs - new Date(tx.createdAtIso).getTime()) / 86_400_000),
+        );
+        return Math.max(maxDays, ageDays);
+      }, 0);
+
+      return {
+        verifiedRevenue,
+        outstandingCredit,
+        awaitingSettlementCount,
+        clearedCount,
+        totalTransactions: txs.length,
+        debtorCount: debtorNames.size,
+        oldestUnpaidDays,
+      };
+    },
+
+    async resetToSeed(): Promise<void> {
+      const fresh: LedgerState = {
+        transactions: seedIfEmpty ? buildSeedTransactions() : [],
+        processedWebhookKeys: [],
+      };
+      await saveBookState(bookKey, fresh);
+    },
+  };
+}
+
+export async function findTransactionGlobally(
+  reference: string,
+): Promise<TransactionRecord | null> {
+  const key = await resolveBookKeyByReference(reference);
+  if (!key) return null;
+  const store = getBookStore(key, {
+    seedIfEmpty: key === DEFAULT_BOOK_KEY || key.startsWith("sample:"),
+  });
+  return store.getTransactionByRef(reference);
+}
+
+export async function settleTransactionGlobally(input: {
+  reference: string;
+  amountNaira: number;
+  signaturePrefix: string;
+  idempotencyKey?: string;
+  settledAtIso?: string;
+}): Promise<SettlementResult> {
+  const key = await resolveBookKeyByReference(input.reference);
+  if (!key) {
+    return { found: false, alreadySettled: false, transaction: null };
+  }
+  const store = getBookStore(key, {
+    seedIfEmpty: key === DEFAULT_BOOK_KEY || key.startsWith("sample:"),
+  });
+  return store.settleByReference(input);
+}
+
+// Backwards-compatible default store used by existing unit tests
+export const ledgerStore = getBookStore(DEFAULT_BOOK_KEY, { seedIfEmpty: true });

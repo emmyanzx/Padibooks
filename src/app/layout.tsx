@@ -23,9 +23,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "PadiBooks | Voice and WhatsApp trade ledger with signed dispatch clearance",
+  title: "PadiBooks | Say who owes you, remind them on WhatsApp",
   description:
-    "Speak in Nigerian Pidgin or paste a WhatsApp order. PadiBooks parses Naira shorthand, checks customer credit exposure, creates Paystack links and reminders, and holds dispatch until an HMAC-SHA512 webhook clears.",
+    "Speak in Pidgin, English, Igbo, Yoruba, or Hausa—or paste a WhatsApp order. PadiBooks keeps your private credit book, sends WhatsApp reminders, and confirms Paystack payments automatically.",
 };
 
 export default function RootLayout({

@@ -1,208 +1,148 @@
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  Lock,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+import { notFound } from "next/navigation";
+import { ArrowLeft, BookOpen, ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react";
 import { formatNaira } from "@/lib/naira";
-import { ledgerStore } from "@/lib/store";
+import { describeSaleStatus } from "@/lib/plain-labels";
+import { findTransactionGlobally } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function VerifyReceiptPage({
+export default async function VerifyReferencePage({
   params,
 }: {
   params: Promise<{ reference: string }>;
 }) {
   const { reference } = await params;
-  const decodedRef = decodeURIComponent(reference);
-  const tx = await ledgerStore.getTransactionByRef(decodedRef);
+  const decoded = decodeURIComponent(reference);
+  const tx = await findTransactionGlobally(decoded);
 
   if (!tx) {
-    return (
-      <main className="min-h-dvh bg-bg px-4 py-12 flex items-center justify-center">
-        <article className="w-full max-w-lg rounded-[8px] bg-surface border border-line overflow-hidden">
-          <div className="bg-danger px-6 py-6 text-white space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
-              <span>PadiBooks live dispatch gate</span>
-            </div>
-            <h1 className="font-display text-2xl font-bold leading-tight text-balance">
-              Unknown receipt. Possible fake alert.
-            </h1>
-          </div>
-          <div className="p-6 space-y-5">
-            <p className="text-base text-ink-muted leading-relaxed text-pretty">
-              Reference{" "}
-              <strong className="font-semibold text-ink tabular-nums">
-                {decodedRef}
-              </strong>{" "}
-              does not exist in the merchant’s verified ledger. Do not release
-              goods based on a transfer screenshot or SMS alert.
-            </p>
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[6px] bg-surface-ink px-4 py-2.5 text-sm font-semibold text-on-ink hover:bg-ink-muted"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              <span>Return to merchant desk</span>
-            </Link>
-          </div>
-        </article>
-      </main>
-    );
+    notFound();
   }
 
-  const isCleared = tx.status === "cleared_to_dispatch";
+  const statusInfo = describeSaleStatus(tx);
+  const isPaid = statusInfo.tone === "paid";
 
   return (
-    <main className="min-h-dvh bg-bg px-4 py-10 flex items-center justify-center">
-      <article className="w-full max-w-xl rounded-[8px] bg-surface border border-line overflow-hidden">
-        {/* Status Verdict Header */}
-        <header
-          className={`px-6 py-6 space-y-2 ${
-            isCleared ? "bg-accent text-white" : "bg-danger text-white"
+    <div className="min-h-dvh bg-bg text-ink flex flex-col">
+      <header className="bg-surface border-b border-line">
+        <div className="mx-auto max-w-[680px] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 min-h-[44px] font-display text-lg font-bold text-ink"
+          >
+            <span className="inline-flex size-8 items-center justify-center rounded-[6px] bg-surface-ink text-on-ink">
+              <BookOpen className="size-4" aria-hidden="true" />
+            </span>
+            <span>PadiBooks receipt</span>
+          </Link>
+          <Link
+            href="/book"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-ink"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span>Back to book</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="flex-1 mx-auto w-full max-w-[680px] px-4 sm:px-6 py-8 space-y-6">
+        <section
+          className={`rounded-[12px] p-6 space-y-3 ${
+            isPaid
+              ? "bg-accent-soft text-accent clearance-stamp"
+              : "bg-danger-soft text-danger"
           }`}
         >
-          <div className="flex items-center justify-between gap-3 text-xs font-semibold">
-            <span className="inline-flex items-center gap-2">
-              {isCleared ? (
-                <ShieldCheck className="size-4" aria-hidden="true" />
-              ) : (
-                <Lock className="size-4" aria-hidden="true" />
-              )}
-              <span>Server-verified dispatch pass</span>
+          <div className="inline-flex items-center gap-2 font-display text-2xl font-bold">
+            {isPaid ? (
+              <ShieldCheck className="size-6 shrink-0" aria-hidden="true" />
+            ) : (
+              <ShieldAlert className="size-6 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {isPaid ? statusInfo.label : "Not paid yet"}
             </span>
-            <span>Live ledger check</span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-balance">
-            {isCleared
-              ? "Cleared to dispatch"
-              : "Unverified. Do not release goods."}
-          </h1>
-          <p className="text-sm text-white/95 text-pretty leading-relaxed">
-            {isCleared
-              ? "Full settlement confirmed via signed HMAC-SHA512 Paystack webhook."
-              : `Waiting for ${formatNaira(tx.balanceDue)} verified settlement. Transfer screenshots and SMS alerts are not proof of payment.`}
+          <p className="text-base leading-relaxed">
+            {isPaid
+              ? statusInfo.detail
+              : `Balance remaining: ${formatNaira(tx.balanceDue)}. This page updates automatically as soon as payment is confirmed through Paystack.`}
           </p>
-        </header>
 
-        {/* Receipt Body */}
-        <div className="p-6 space-y-6">
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-[6px] bg-bg p-4">
-            <div>
-              <dt className="text-xs text-ink-muted">Reference number</dt>
-              <dd className="mt-0.5 text-sm font-semibold text-ink tabular-nums break-all">
-                {tx.reference}
-              </dd>
+          {!isPaid && tx.paystackAuthorizationUrl && (
+            <div className="pt-2">
+              <a
+                href={tx.paystackAuthorizationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] px-5 rounded-[8px] bg-accent text-base font-semibold text-on-ink hover:bg-accent-hover inline-flex items-center justify-center gap-2"
+              >
+                <span>Pay {formatNaira(tx.balanceDue)} with Paystack</span>
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
             </div>
+          )}
+        </section>
+
+        <section className="rounded-[12px] bg-surface border border-line p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-line">
             <div>
-              <dt className="text-xs text-ink-muted">Customer</dt>
-              <dd className="mt-0.5 text-sm font-semibold text-ink">
+              <p className="text-xs text-ink-muted">Customer</p>
+              <h1 className="font-display text-2xl font-bold text-ink">
                 {tx.customerName}
+              </h1>
+            </div>
+            <div className="sm:text-right">
+              <p className="text-xs text-ink-muted">Receipt number</p>
+              <p className="text-sm font-semibold text-ink tabular-nums">
+                {tx.reference}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <h2 className="text-sm font-semibold text-ink">Items</h2>
+            <ul className="space-y-2 text-sm">
+              {tx.items.map((item, idx) => (
+                <li
+                  key={`${item.name}-${idx}`}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <span className="text-ink">
+                    {item.quantity} × {item.name}
+                  </span>
+                  <span className="font-semibold text-ink tabular-nums">
+                    {formatNaira(item.unitPrice * item.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <dl className="pt-4 border-t border-line space-y-2 text-sm">
+            <div className="flex items-center justify-between">
+              <dt className="text-ink-muted">Total</dt>
+              <dd className="font-semibold text-ink tabular-nums">
+                {formatNaira(tx.totalAmount)}
               </dd>
             </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Verified paid</dt>
-              <dd className="mt-0.5 text-lg font-semibold text-accent tabular-nums">
+            <div className="flex items-center justify-between">
+              <dt className="text-ink-muted">Paid so far</dt>
+              <dd className="font-semibold text-accent tabular-nums">
                 {formatNaira(tx.amountPaidVerified)}
               </dd>
             </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Remaining balance</dt>
-              <dd
-                className={`mt-0.5 text-lg font-semibold tabular-nums ${
-                  tx.balanceDue > 0 ? "text-danger" : "text-ink-muted"
-                }`}
-              >
+            <div className="flex items-center justify-between text-base pt-2 border-t border-line">
+              <dt className="font-semibold text-ink">Balance left</dt>
+              <dd className="font-display text-xl font-bold text-ink tabular-nums">
                 {formatNaira(tx.balanceDue)}
               </dd>
             </div>
           </dl>
-
-          <div className="space-y-2">
-            <h2 className="font-display text-base font-bold text-ink">
-              Order items
-            </h2>
-            <ul className="divide-y divide-line rounded-[6px] border border-line">
-              {tx.items.map((item, idx) => (
-                <li
-                  key={`${item.name}-${idx}`}
-                  className="flex items-center justify-between px-4 py-3 text-sm"
-                >
-                  <span className="font-semibold text-ink">
-                    {item.name}{" "}
-                    <span className="font-normal text-ink-muted">
-                      × {item.quantity}
-                    </span>
-                  </span>
-                  <span className="font-semibold text-ink tabular-nums">
-                    {formatNaira(item.quantity * item.unitPrice)}
-                  </span>
-                </li>
-              ))}
-              <li className="flex items-center justify-between px-4 py-3 text-sm bg-bg font-semibold text-ink">
-                <span>Order total</span>
-                <span className="tabular-nums">
-                  {formatNaira(tx.totalAmount)}
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div
-            className={`rounded-[6px] p-4 text-xs space-y-1.5 ${
-              tx.webhookVerifiedAtIso
-                ? "bg-accent-soft text-accent clearance-stamp"
-                : "bg-danger-soft text-danger"
-            }`}
-          >
-            <div className="flex items-center gap-2 font-semibold text-sm">
-              {tx.webhookVerifiedAtIso ? (
-                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {tx.webhookVerifiedAtIso
-                  ? "HMAC-SHA512 settlement proof recorded"
-                  : "No signed webhook settlement recorded yet"}
-              </span>
-            </div>
-            {tx.webhookVerifiedAtIso ? (
-              <p className="text-ink tabular-nums">
-                Verified {new Date(tx.webhookVerifiedAtIso).toLocaleString()}.
-                Signature prefix:{" "}
-                <strong className="font-semibold text-accent">
-                  {tx.webhookSignaturePrefix}…
-                </strong>
-              </p>
-            ) : (
-              <p className="text-ink">
-                This receipt queries live server state. Reload after Paystack
-                settles.
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-accent underline underline-offset-2"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              <span>Open merchant desk</span>
-            </Link>
-            <span className="text-xs text-ink-muted">
-              PadiBooks server clearance
-            </span>
-          </div>
-        </div>
-      </article>
-    </main>
+        </section>
+      </main>
+    </div>
   );
 }

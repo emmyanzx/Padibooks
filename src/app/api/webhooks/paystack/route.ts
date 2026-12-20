@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getPaystackSecret, verifyPaystackSignature } from "@/lib/paystack";
 import { PaystackWebhookPayloadSchema } from "@/lib/schemas";
-import { ledgerStore } from "@/lib/store";
+import { settleTransactionGlobally } from "@/lib/store";
 
 export const runtime = "nodejs";
 
 /**
  * POST /api/webhooks/paystack
  * Verifies Paystack's HMAC-SHA512 `x-paystack-signature` header in constant time,
- * enforces idempotent settlement, and flips orders to `cleared_to_dispatch`.
+ * enforces idempotent settlement, and marks the matching book entry as paid.
  */
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
   }
 
   const amountNaira = Math.round(data.amount / 100);
-  const result = await ledgerStore.settleByReference({
+  const result = await settleTransactionGlobally({
     reference: data.reference,
     amountNaira,
     signaturePrefix: (signature ?? "").slice(0, 12),

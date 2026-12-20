@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { attachBookCookie, resolveRequestBook } from "@/lib/book-session";
 import { initializePaystackCheckout } from "@/lib/paystack";
 import { evaluateCreditRisk } from "@/lib/risk-engine";
 import { CommitTransactionSchema, type TransactionRecord } from "@/lib/schemas";
-import { generateReference, ledgerStore } from "@/lib/store";
+import { generateReference, getBookStore } from "@/lib/store";
 
 export const runtime = "nodejs";
 
@@ -15,32 +16,38 @@ function resolveBaseUrl(request: NextRequest): string {
   return `${proto}://${host}`;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const { bookId, mode, bookKey, isNewCookie } = resolveRequestBook(request);
+  const store = getBookStore(bookKey, { seedIfEmpty: mode === "sample" });
   const [transactions, customers, metrics] = await Promise.all([
-    ledgerStore.listTransactions(),
-    ledgerStore.listCustomerProfiles(),
-    ledgerStore.getMetrics(),
+    store.listTransactions(),
+    store.listCustomerProfiles(),
+    store.getMetrics(),
   ]);
-  return NextResponse.json({
+  const res = NextResponse.json({
+    mode,
     transactions,
     customers,
     metrics,
   });
+  return isNewCookie ? attachBookCookie(res, bookId) : res;
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const { bookId, mode, bookKey, isNewCookie } = resolveRequestBook(request);
+    const store = getBookStore(bookKey, { seedIfEmpty: mode === "sample" });
     const raw = await request.json();
     const parsed = CommitTransactionSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Invalid transaction payload." },
+        { error: parsed.error.issues[0]?.message ?? "Please check the sale details and try again." },
         { status: 400 },
       );
     }
 
     const { draft, source, customerEmail } = parsed.data;
-    const history = await ledgerStore.listTransactions();
+    const history = await store.listTransactions();
     const risk = evaluateCreditRisk(
       draft.customerName,
       draft.balanceDue,
@@ -52,9 +59,7 @@ export async function POST(request: NextRequest) {
     const baseUrl = resolveBaseUrl(request);
     const verifyUrl = `${baseUrl}/verify/${encodeURIComponent(reference)}`;
 
-    // Amount that still needs Paystack-verified settlement:
-    // - Cash paid immediately is counted as verified cash in hand.
-    // - Bank transfers / Paystack claims stay unverified until signed webhook arrives!
+    // Cash paid in hand counts as paid immediately; transfers or credit stay unpaid until confirmed.
     const isCashImmediate = draft.paymentMethod === "cash";
     const amountPaidVerified = isCashImmediate ? draft.amountPaidNow : 0;
     const amountClaimedUnverified = isCashImmediate ? 0 : draft.amountPaidNow;
@@ -91,7 +96,7 @@ export async function POST(request: NextRequest) {
       amountClaimedUnverified,
       balanceDue: settlementTarget,
       status,
-      dueDateLabel: draft.dueDateLabel || (settlementTarget > 0 ? "Before dispatch" : "Paid"),
+      dueDateLabel: draft.dueDateLabel || (settlementTarget > 0 ? "Due soon" : "Paid"),
       dueAtIso: null,
       createdAtIso: nowIso,
       settledAtIso: status === "cleared_to_dispatch" ? nowIso : null,
@@ -103,15 +108,16 @@ export async function POST(request: NextRequest) {
       paystackMode: checkout.mode,
       webhookVerifiedAtIso: null,
       webhookSignaturePrefix: null,
+      settlementChannel: isCashImmediate && settlementTarget === 0 ? "merchant_manual" : null,
       riskSnapshot: risk,
     };
 
-    const created = await ledgerStore.createTransaction(record);
+    const created = await store.createTransaction(record);
     const [metrics, customers] = await Promise.all([
-      ledgerStore.getMetrics(),
-      ledgerStore.listCustomerProfiles(),
+      store.getMetrics(),
+      store.listCustomerProfiles(),
     ]);
-    return NextResponse.json(
+    const res = NextResponse.json(
       {
         transaction: created,
         verifyUrl,
@@ -120,8 +126,9 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 },
     );
+    return isNewCookie ? attachBookCookie(res, bookId) : res;
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to save transaction.";
+    const message = error instanceof Error ? error.message : "Could not save this sale.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

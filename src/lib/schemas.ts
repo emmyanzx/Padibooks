@@ -109,6 +109,7 @@ export interface TransactionRecord {
   paystackMode: "live_test" | "demo_hmac";
   webhookVerifiedAtIso: string | null;
   webhookSignaturePrefix: string | null;
+  settlementChannel?: "paystack_verified" | "merchant_manual" | null;
   riskSnapshot: RiskAssessment;
 }
 
@@ -134,6 +135,11 @@ export const CommitTransactionSchema = z.object({
   draft: ParsedIntakeSchema,
   source: IntakeSourceSchema.default("voice"),
   customerEmail: z.string().email().optional(),
+});
+
+export const ManualPaymentSchema = z.object({
+  amountNaira: z.number().int().min(100, "Amount must be at least ₦100").max(1_000_000_000),
+  method: z.enum(["cash", "bank_transfer"]).default("cash"),
 });
 
 export const PaystackWebhookPayloadSchema = z.object({

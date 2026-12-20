@@ -15,8 +15,8 @@ export default function NotFound() {
             This cashbook page does not exist.
           </h1>
           <p className="text-base text-ink-muted leading-relaxed text-pretty max-w-[60ch]">
-            If you scanned a QR receipt and landed here, double-check the
-            reference link with the shop desk before handing over any goods.
+            If you opened a receipt link and landed here, ask the seller to
+            resend the link from their book.
           </p>
         </div>
 
@@ -26,7 +26,7 @@ export default function NotFound() {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover active:translate-y-px"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Return to merchant desk</span>
+            <span>Back to PadiBooks</span>
           </Link>
         </div>
       </section>
