@@ -500,9 +500,9 @@ export function BookIntakeCard({
                 className="w-full min-h-[44px] rounded-[6px] border border-line bg-surface px-3 text-base text-ink"
               >
                 <option value="credit">Credit (paying later)</option>
+                <option value="transfer">Bank transfer (OPay, Moniepoint, bank)</option>
                 <option value="cash">Cash in hand</option>
-                <option value="transfer">Bank transfer / Paystack link</option>
-                <option value="paystack">Paystack pay link</option>
+                <option value="paystack">Online pay link (Paystack — optional)</option>
               </select>
             </div>
           </div>

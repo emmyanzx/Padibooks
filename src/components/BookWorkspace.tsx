@@ -248,7 +248,7 @@ export function BookWorkspace({
       setSelectedRef(data.transaction.reference);
       setDrawerAlert({
         tone: "success",
-        text: "Saved to your book. Your WhatsApp reminder and Paystack pay link are ready below.",
+        text: "Saved to your book. Your WhatsApp reminder and receipt link are ready below.",
       });
     } catch {
       setBannerError("Network error while saving.");

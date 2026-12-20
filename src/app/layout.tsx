@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "PadiBooks | Say who owes you, remind them on WhatsApp",
   description:
-    "Speak in Pidgin, English, Igbo, Yoruba, or Hausa—or paste a WhatsApp order. PadiBooks keeps your private credit book, sends WhatsApp reminders, and confirms Paystack payments automatically.",
+    "Speak in Pidgin, English, Igbo, Yoruba, or Hausa—or paste a WhatsApp order. PadiBooks keeps your private credit book, sends WhatsApp reminders, tracks bank transfers and cash, and includes an optional Paystack payment link.",
 };
 
 export default function RootLayout({

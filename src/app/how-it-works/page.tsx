@@ -68,16 +68,16 @@ export default function HowItWorksPage() {
                 Remind them on WhatsApp:
               </strong>{" "}
               Your book puts the oldest unpaid balances at the top. One tap
-              opens WhatsApp with a polite message in their language and a
-              Paystack payment link.
+              opens WhatsApp with a polite message in their language and a live
+              receipt link.
             </li>
             <li>
               <strong className="font-semibold text-ink">
-                Clear the debt honestly:
+                Record payments however they pay:
               </strong>{" "}
-              If they pay through the Paystack link, Paystack confirms it with
-              PadiBooks and stamps the receipt “Payment confirmed”. If they pay
-              cash or direct bank transfer, you tap “Mark paid”.
+              Most customers pay by bank transfer or cash—just tap “Mark paid”
+              to update your balance immediately. An optional Paystack link is
+              also available on the receipt if you want automatic confirmation.
             </li>
           </ol>
         </section>

@@ -39,7 +39,7 @@ const HERO_SCENARIOS: HeroScenario[] = [
     dueLabel: "Due Friday",
     historyFact: "Paid late 2 of 3 times",
     whatsappPreview:
-      "Good day Mama Ngozi, na gentle reminder for your balance of ₦140,000 (3 bags of rice, due Friday). You fit pay sharp-sharp here: paystack.com/pay/pb-rice",
+      "Good day Mama Ngozi, gentle reminder for your balance of ₦140,000 (3 bags of rice, due Friday). Send transfer or cash, and check your receipt here: padibooks.vercel.app/verify/pb-rice",
   },
   {
     id: "english",
@@ -53,7 +53,7 @@ const HERO_SCENARIOS: HeroScenario[] = [
     dueLabel: "Due Tuesday",
     historyFact: "Always pays on time",
     whatsappPreview:
-      "Hello Tunde Autos, friendly reminder for your balance of ₦60,000 (4 brake pads, due Tuesday). Pay easily via Paystack here: paystack.com/pay/pb-auto",
+      "Hello Tunde Autos, friendly reminder for your balance of ₦60,000 (4 brake pads, due Tuesday). Pay by bank transfer or cash—your receipt link is here: padibooks.vercel.app/verify/pb-auto",
   },
   {
     id: "whatsapp",
@@ -67,7 +67,7 @@ const HERO_SCENARIOS: HeroScenario[] = [
     dueLabel: "Due this evening",
     historyFact: "New customer",
     whatsappPreview:
-      "Hello Aisha Fabrics, your order for 5 yards Ankara is ready. Balance is ₦45,000. Use this Paystack link to settle and get your receipt: paystack.com/pay/pb-ankara",
+      "Hello Aisha Fabrics, your order for 5 yards Ankara is ready. Balance is ₦45,000. Send transfer or cash anytime—here is your receipt link: padibooks.vercel.app/verify/pb-ankara",
   },
 ];
 
@@ -81,34 +81,34 @@ const LANGUAGE_PREVIEWS: {
     id: "pidgin",
     label: "Pidgin",
     message:
-      "How far Emeka, gentle reminder say ₦130,000 balance still remain for your 2 cartons of oil (due Friday). Tap this Paystack link make you clear am sharp-sharp: paystack.com/pay/pb-demo",
+      "How far Emeka, gentle reminder say ₦130,000 balance still remain for your 2 cartons of oil (due Friday). Send transfer or cash when you ready—check your receipt here: padibooks.vercel.app/verify/pb-demo",
   },
   {
     id: "english",
     label: "English",
     message:
-      "Hello Emeka, this is a friendly reminder that your balance of ₦130,000 for 2 cartons of oil is due Friday. You can pay securely using this Paystack link: paystack.com/pay/pb-demo",
+      "Hello Emeka, this is a friendly reminder that your balance of ₦130,000 for 2 cartons of oil is due Friday. Pay by bank transfer or cash—your receipt link is here: padibooks.vercel.app/verify/pb-demo",
   },
   {
     id: "igbo",
     label: "Igbo",
     beta: true,
     message:
-      "Ndewo Emeka, biko cheta na ụgwọ fọdụrụ bụ ₦130,000 maka ahịa gị (due Friday). Pịa link Paystack a ka ị kwụọ ya ngwa ngwa: paystack.com/pay/pb-demo",
+      "Ndewo Emeka, biko cheta na ụgwọ fọdụrụ bụ ₦130,000 maka ahịa gị (due Friday). Ziga transfer ma ọ bụ cash—lelee nnata gị ebe a: padibooks.vercel.app/verify/pb-demo",
   },
   {
     id: "yoruba",
     label: "Yoruba",
     beta: true,
     message:
-      "Ẹ káàárọ̀ Emeka, ìránnilétí kékeré ni pé owó tó kù jẹ́ ₦130,000 fún ọjà rẹ (due Friday). Tẹ link Paystack yìí láti san án ní kíákíá: paystack.com/pay/pb-demo",
+      "Ẹ káàárọ̀ Emeka, ìránnilétí kékeré ni pé owó tó kù jẹ́ ₦130,000 fún ọjà rẹ (due Friday). Fi transfer tàbí owó ṣọwọ́—wo ìwé-ẹ̀rí rẹ níbí: padibooks.vercel.app/verify/pb-demo",
   },
   {
     id: "hausa",
     label: "Hausa",
     beta: true,
     message:
-      "Sannu Emeka, tunatarwa ce cewa sauran kuɗin kayanka ₦130,000 ne (due Friday). Danna wannan hanyar Paystack domin biya cikin sauƙi: paystack.com/pay/pb-demo",
+      "Sannu Emeka, tunatarwa ce cewa sauran kuɗin kayanka ₦130,000 ne (due Friday). Tura transfer ko cash—duba rasit ɗinka a nan: padibooks.vercel.app/verify/pb-demo",
   },
 ];
 
@@ -171,9 +171,9 @@ export function LandingPage() {
 
               <p className="text-lg text-ink-muted leading-relaxed max-w-[52ch] text-pretty">
                 Talk in Pidgin, English, Igbo, Yoruba, or Hausa—or paste a
-                WhatsApp order. PadiBooks writes down who owes you, reminds them
-                on WhatsApp, and clears the debt automatically when they pay
-                through your Paystack link.
+                WhatsApp order. PadiBooks writes down who owes you, sends polite
+                WhatsApp reminders, and lets you mark cash or bank transfers
+                paid in one tap.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
@@ -358,18 +358,18 @@ export function LandingPage() {
                       </p>
                       <p className="text-sm text-ink-muted leading-relaxed">
                         Your “Owes me” list puts the oldest unpaid balances at the
-                        top with a polite reminder and Paystack pay link ready to
+                        top with a polite reminder and live receipt link ready to
                         send.
                       </p>
                     </div>
                     <div className="space-y-1.5">
                       <p className="font-semibold text-ink">
-                        Live receipt you can share
+                        Track cash, transfer, or online pay
                       </p>
                       <p className="text-sm text-ink-muted leading-relaxed">
-                        Every sale gets its own receipt page that updates to
-                        “Payment confirmed” the moment Paystack confirms the
-                        payment.
+                        Mark direct bank transfers and cash paid right in your
+                        book, with an optional online payment link whenever you
+                        want automatic confirmation.
                       </p>
                     </div>
                   </div>
@@ -450,42 +450,43 @@ export function LandingPage() {
           <div className="mx-auto max-w-[1200px] px-4 sm:px-8 space-y-8">
             <Reveal className="max-w-[60ch] space-y-3">
               <h2 className="font-display text-3xl font-bold leading-tight text-ink text-balance">
-                Honest about how payments get confirmed.
+                Works the way your customers already pay.
               </h2>
               <p className="text-base text-ink-muted text-pretty">
-                We do not make promises an app cannot keep. Here is exactly how
-                PadiBooks tracks paid balances.
+                You do not need to force regulars onto a new payment app. Take
+                cash or bank transfers like usual, and use an online link only
+                when you want one.
               </p>
             </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Reveal delayMs={60}>
                 <div className="h-full rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
-                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
-                    <ShieldCheck className="size-4" aria-hidden="true" />
-                    <span>Paid through your Paystack link</span>
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Check className="size-4 text-accent" aria-hidden="true" />
+                    <span>Bank transfer or cash (most common)</span>
                   </div>
                   <p className="text-base text-ink leading-relaxed">
-                    When your customer pays using the Paystack link inside your
-                    WhatsApp reminder, Paystack notifies PadiBooks directly. Your
-                    book clears the debt automatically and stamps the receipt{" "}
-                    <strong className="font-semibold">Payment confirmed</strong>.
-                    Fake transfer screenshots cannot trigger it.
+                    When a customer sends to your bank, OPay, Moniepoint, or
+                    hands you cash, open their sale and tap{" "}
+                    <strong className="font-semibold">Mark paid</strong>. Your
+                    totals and receipt update immediately with zero extra fees.
                   </p>
                 </div>
               </Reveal>
 
               <Reveal delayMs={120}>
                 <div className="h-full rounded-[12px] bg-bg p-6 sm:p-8 space-y-3">
-                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-                    <Check className="size-4" aria-hidden="true" />
-                    <span>Paid in cash or direct bank transfer</span>
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    <span>Optional: online link via Paystack</span>
                   </div>
                   <p className="text-base text-ink leading-relaxed">
-                    If your customer hands you cash or transfers straight to your
-                    bank or OPay account outside the link, open the sale and tap{" "}
-                    <strong className="font-semibold">Mark paid</strong>. Your
-                    book records the payment right away so your totals stay true.
+                    If you ever want automatic confirmation without checking
+                    alerts yourself, share the optional Paystack link from the
+                    receipt page. It marks{" "}
+                    <strong className="font-semibold">Payment confirmed</strong>{" "}
+                    automatically, and fake screenshots cannot trigger it.
                   </p>
                 </div>
               </Reveal>
@@ -493,7 +494,8 @@ export function LandingPage() {
 
             <Reveal delayMs={160}>
               <p className="text-sm text-ink-muted">
-                Want the technical details behind Paystack verification?{" "}
+                Curious how the receipt link and optional online verification
+                work?{" "}
                 <Link
                   href="/how-it-works"
                   className="font-semibold text-ink underline underline-offset-4 hover:text-accent"

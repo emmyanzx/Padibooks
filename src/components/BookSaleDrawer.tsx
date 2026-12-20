@@ -242,7 +242,7 @@ export function BookSaleDrawer({
                   ) : (
                     <>
                       <Copy className="size-4" aria-hidden="true" />
-                      <span>Copy Paystack link</span>
+                      <span>Copy optional pay link</span>
                     </>
                   )}
                 </button>
@@ -255,10 +255,10 @@ export function BookSaleDrawer({
         {!isPaid && (
           <div className="rounded-[10px] border border-line p-4 space-y-3">
             <h3 className="text-sm font-semibold text-ink">
-              Did they pay you in cash or direct transfer?
+              Record a bank transfer or cash payment
             </h3>
             <p className="text-xs text-ink-muted">
-              Record it here so your balance stays accurate.
+              Update the balance right away when they pay you directly.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <div>
